@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Infimech | EPC Project Controls</title>
+<link rel="icon" type="image/webp" href="./src/Logo1.webp">
+<link rel="stylesheet" href="./src/styles/imxRevC.css">
+</head>
+<body>
+
+<a class="skip-link" href="#workspaceMain">Skip to content</a><header><a href="https://infimech-erp-client-583320051925.asia-southeast1.run.app/" target="_self" class="brandline" title="Open Infimech ERP"><div class="brandmark"><img src="./src/Logo1.webp" alt="Infimech Logo" class="brand-logo-img"></div><div><h1>INFIMECH</h1><p>PROJECT CONTROLS</p></div></a><div class="side-caption">WORKSPACE</div>
+<div class="side-footer" id="sideUserPanel">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+    <strong><span class="side-dot" style="background:#198754"></span> <span id="sideUserName">User</span></strong>
+    <span id="sideUserRole" style="font-size:10px;background:rgba(255,255,255,0.2);padding:2px 6px;border-radius:4px;color:#fff;">Role</span>
+  </div>
+  <div style="font-size:10px;color:#a4b4ca;margin-bottom:8px;" id="sideDbStatus">Connected to ERP Database</div>
+  <div style="display:flex;gap:6px;">
+    <button type="button" id="loginBtnTrigger" style="display:none;padding:5px 10px;font-size:11px;background:#2563eb;border:0;color:#fff;border-radius:6px;cursor:pointer;">Login</button>
+    <button type="button" id="refreshDataBtn" title="Sync database" style="flex:1;padding:5px 8px;font-size:11px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);color:#fff;border-radius:6px;cursor:pointer;">↻ Sync</button>
+    <button type="button" id="logoutBtn" title="Logout" style="padding:5px 10px;font-size:11px;background:rgba(242,140,40,0.8);border:1px solid #F28C28;color:#fff;border-radius:6px;cursor:pointer;">Logout</button>
+  </div>
+</div>
+<button type="button" id="menuSwitch" aria-expanded="false" aria-controls="mainNav">☰ &nbsp; Menu</button></header>
+<nav id="mainNav" class="navbar" aria-label="Main navigation"><button class="navbtn active" data-view="dashboardView" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>Dashboard</button><button class="navbtn" data-view="ganttView" type="button"><span class="nav-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M4 3v17h17 M7 6h6 M10 10h7 M14 14h6"/></svg></span>Gantt Chart</button><button class="navbtn" data-view="projectsView" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 7h7l2 2h9v12H3zM7 13h10M7 17h6"/><path d="M3 7V3h7l2 2h9v4"/></svg></span>Project Tracking</button><button class="navbtn" data-view="progressView" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8 9 2 2 5-5M8 16h8"/></svg></span>Tasks</button><button class="navbtn" data-view="registerView" type="button"><span class="nav-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M4 4h6l2 3h8v13H4z M8 12h8 M8 16h5"/></svg></span>Document Register</button><button class="navbtn" data-view="notesView" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H5v18h14V8zM14 3v5h5M8 12h8M8 16h5"/></svg></span>Notes<span id="navNotesCount" class="tag">0</span></button><button class="navbtn" data-view="doneView" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></span>Done<span id="navDoneCount" class="tag">0</span></button><button class="navbtn" data-view="inputView" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Add New</button></nav><div class="workspace-top"><div class="breadcrumb">Workspace &nbsp; / &nbsp; <strong id="pageName">Dashboard</strong></div><div class="top-right"><span class="top-date" id="todayLabel"></span><span class="avatar" title="Infimech Harmoni Teknologi">IM</span></div></div>
+<main id="workspaceMain"><section class="view" id="registerView"><div class="viewtitle"><div><h2>Document Register</h2></div><div id="registerModes" role="group" aria-label="Document view"><span>View</span><button type="button" data-mode="list">List</button><button type="button" data-mode="icons">Icons</button><button type="button" data-mode="large">Large icons</button></div></div><article class="panel"><div class="register-tools"><label>Search document<input id="docQuery" type="search" placeholder="Document name, project, or task"></label><label>Issuance purpose<select id="docFilter"><option value="">All purposes</option></select></label></div><div id="registerResult" aria-live="polite"></div></article></section><div id="ganttView" class="view"><div class="project-list-header"><div><div class="dash-eyebrow">PROJECT SCHEDULE</div><h2>Gantt Chart</h2><p class="helper">Schedule, work hierarchy, and activity relationships in a single view.</p></div><button type="button" onclick="ganttToday()">◎ Today</button></div><div class="gantt-tools"><label>Project<select id="ganttProject" aria-label="Project Gantt"></select></label><label>Scale<select id="ganttScale"><option value="day">Daily</option><option value="week" selected>Weekly</option><option value="month">Monthly</option></select></label><button type="button" onclick="ganttCollapsed.clear();renderGantt()">Expand all</button><button type="button" onclick="ganttRows().filter(r=>r.childKeys.length).forEach(r=>ganttCollapsed.add(r.key));renderGantt()">Collapse all</button></div><div id="ganttSummary" class="guidance"></div><div class="gantt-legend"><span>● Start</span><span>◆ Deadline</span><span><i style="background:#3487ec"></i>Schedule</span><span><i style="background:#1b52a4"></i>Progress</span><span><i style="background:#74879e"></i>Parent summary</span><span><i style="background:#d580b4"></i>Today</span><span>↳ Finish-to-Start</span></div><p class="helper">Click name or bar to configure dates and predecessors. Dependency line connects predecessor end to successor start; date changes do not automatically shift other activities.</p><div id="ganttViewport" class="gantt-viewport" tabindex="0" aria-label="Project schedule, scroll horizontally to view timeline"><div id="ganttCanvas"></div></div><div id="ganttWarnings" class="helper" aria-live="polite"></div></div><dialog id="ganttDialog" class="project-dialog" aria-labelledby="ganttDialogTitle"><div class="project-detail-head"><h2 id="ganttDialogTitle">Edit Schedule</h2><button type="button" onclick="$('ganttDialog').close()" aria-label="Close">×</button></div><p id="ganttDialogContext" class="helper"></p><form id="ganttForm"><div class="form"><div class="field"><label for="ganttStart">Start</label><input id="ganttStart" type="date"></div><div class="field"><label for="ganttFinish">Finish / deadline</label><input id="ganttFinish" type="date"></div><div class="field full"><label for="ganttPredecessors">Predecessor · tasks that must finish first</label><div id="ganttPredecessors" class="gantt-predecessors"></div></div></div><p class="helper">Duration is calculated in calendar days, including start and finish dates. Parent summary covers the parent date range and all its descendants.</p><p id="ganttError" class="inline-error" role="alert"></p><div class="actions"><button type="button" onclick="$('ganttDialog').close()">Cancel</button><button type="submit" class="primary">Save schedule</button></div></form></dialog><dialog id="attachmentDialog" class="project-dialog attachment-dialog" aria-labelledby="attachmentHeading"><div class="project-detail-head"><div><h2 id="attachmentHeading">Task Attachments</h2><p id="attachmentContext" class="helper"></p></div><button type="button" onclick="$('attachmentDialog').close()" aria-label="Close attachments">×</button></div><p class="guidance">Upload files to this browser storage or add document links. Use Export backup to transfer files to another browser/device.</p><label for="attachmentPurpose">Document issuance purpose</label><select id="attachmentPurpose"><option value="For Information">IFI · For Information</option><option value="For Review">IFR · For Review</option><option value="For Approval">IFA · For Approval</option><option value="For Construction">IFC · For Construction</option></select><div class="attachment-add"><label for="attachmentFiles">Upload files · multiple allowed</label><input id="attachmentFiles" type="file" multiple><button type="button" id="uploadAttachments" class="blue">Upload files</button></div><details class="attachment-add"><summary>＋ Add document link</summary><form id="attachmentLinkForm"><label for="attachmentLinkName">Document name</label><input id="attachmentLinkName" required placeholder="Example: Drawing Rev. 01"><label for="attachmentLinkUrl">View Link (https://…)</label><input id="attachmentLinkUrl" type="url" required placeholder="https://..."><label for="attachmentDownloadUrl">Direct Download Link · optional</label><input id="attachmentDownloadUrl" type="url" placeholder="https://..."><p class="helper">Download link follows file provider permissions and settings. Without a direct download link, the button opens the document source.</p><button type="submit">Save link</button></form></details><p id="attachmentMessage" role="status" aria-live="polite" class="helper"></p><div id="attachmentList"></div></dialog><dialog id="filePreviewDialog" class="project-dialog preview-dialog" aria-labelledby="filePreviewTitle"><div class="project-detail-head"><h2 id="filePreviewTitle">Preview</h2><button type="button" onclick="$('filePreviewDialog').close()" aria-label="Close preview">×</button></div><div id="filePreviewBody"></div></dialog><div id="projectsView" class="view"><div class="project-list-header"><div><div class="dash-eyebrow">PROJECT CONTROL</div><h2>Project Tracking</h2><p class="helper">Monitor projects from planning to completion.</p></div><button type="button" class="primary" onclick="openProjectEditor()">＋ New Project</button></div><div id="projectStats" class="project-stat-bar"></div><div class="project-search-toolbar"><input id="projectSearch" aria-label="Search project, client, or PIC" placeholder="Search project, client, or PIC..."><select id="projectStateFilter" aria-label="Filter project status"><option value="all">All statuses</option><option>Not Started</option><option>In Progress</option><option>Overdue</option><option>Completed</option></select></div><p class="project-status-note">Progress = average task progress. Status reflects tasks and deadlines. Key milestones: Preparation → On Going → Finishing → Done. Stage is manually selected and separate from task progress.</p><div id="projectResults" class="project-result" aria-live="polite"></div><div id="projectGrid" class="project-grid"></div><section id="projectDetail" class="panel hidden" style="margin-top:24px;scroll-margin-top:135px"></section></div>
+<dialog id="projectDialog" class="project-dialog" aria-labelledby="projectEditorHeading"><div class="project-detail-head"><h2 id="projectEditorHeading">New Project</h2><button type="button" onclick="$('projectDialog').close()" aria-label="Close project form">×</button></div><p class="helper">Project name is required. Link tasks through matching project and folder names.</p><form id="projectForm"><input id="projectEditKey" type="hidden"><div class="form"><div class="field full"><label for="projectName">Project Name *</label><input id="projectName" required placeholder="Example: CFD SO2 Scrubber"></div><div class="field"><label for="projectFolder">Folder</label><select id="projectFolder"></select></div><div class="field"><label for="projectClient">Client</label><input id="projectClient" placeholder="Company name / internal"></div><div class="field"><label for="projectOwner">Project Manager / PIC</label><input id="projectOwner" placeholder="Person in charge of project"></div><div class="field"><label for="projectPriority">Priority</label><select id="projectPriority"><option>Normal</option><option>High</option><option>Low</option></select></div><div class="field"><label for="projectStart">Start Date</label><input id="projectStart" type="date"></div><div class="field"><label for="projectDue">Project Deadline</label><input id="projectDue" type="date"></div><div class="field full"><label for="projectDescription">Scope / Project Update</label><textarea id="projectDescription" placeholder="Scope of work, expected deliverables, or issues..."></textarea></div><div class="field full"><label for="projectStage">Project Milestone Stage</label><select id="projectStage"><option>Preparation</option><option>On Going</option><option>Finishing</option><option>Done</option></select><span class="helper">Select active stage. Previous stages are marked achieved; task progress is still calculated from work.</span></div><div class="field full"><label for="projectMilestones">Additional milestones · one per line (optional)</label><textarea id="projectMilestones" placeholder="Kick-off
+Model completed
+Result review
+Final report"></textarea><span class="helper">Key milestones: Preparation → On Going → Finishing → Done. Additional milestone items can still be checked off.</span></div></div><p id="projectFormError" class="inline-error" role="alert"></p><div class="actions"><button type="button" onclick="$('projectDialog').close()">Cancel</button><button type="submit" class="primary">Save project</button></div></form></dialog>
+<datalist id="projectSuggestions"></datalist><div id="inputView" class="view"><div class="quick-create"><button type="button" onclick="openProjectEditor(null)">＋ New Project</button><button type="button" class="blue" onclick="focusInputSection('inputProjectSection','title')">＋ New Task</button><button type="button" onclick="focusInputSection('inputFolderSection','folderName')">＋ Folder</button><button type="button" onclick="focusInputSection('inputNoteSection','inputNoteTitle')">＋ Note</button></div>
+<section class="panel">
+<div class="viewtitle"><div><h2>Add & Manage Work</h2><p class="foot" style="margin:5px 0 0">Create tasks, organize folders, or record meeting notes in one place.</p></div></div>
+<details class="input-accordion" id="inputFolderSection">
+<summary><span class="accordion-triangle">▶</span><span><strong>Work Folders</strong><small>Add or manage work categories</small></span></summary>
+<div class="accordion-content">
+<form id="folderForm"><input type="hidden" id="folderId"><div class="form"><div class="field full"><label>Folder Name *</label><input id="folderName" required placeholder="Example: IT, Simulation, Internal Management"></div><div class="field full"><label>Description (optional)</label><input id="folderDescription" placeholder="Types of work in this folder"></div></div><div class="actions"><button class="primary" type="submit" id="saveFolderBtn">＋ Add Folder</button><button type="button" id="cancelFolderEdit" class="hidden">Cancel Edit</button></div></form>
+<div id="inputFolderList" style="margin-top:14px"></div>
+</div></details>
+<details class="input-accordion" id="inputProjectSection" open>
+<summary><span class="accordion-triangle">▶</span><span><strong>Task & Work Details</strong><small>Add projects and tasks to be completed</small></span></summary>
+<div class="accordion-content">
+<h2 id="formTitle">Add Task</h2><p class="helper">Start with task name. Save the task first, then use the Attachments button on the task or details to add files/links.</p><div id="draftNotice" class="guidance hidden"><strong>Previous draft available</strong><p>Continue work that was not yet saved.</p><button type="button" onclick="restoreDraft()">Restore draft</button> <button type="button" onclick="discardDraft()">Discard draft</button></div>
+<form id="form">
+<input type="hidden" id="id">
+<div class="form">
+<div class="field full"><label>Task Name *</label><input id="title" required placeholder="Example: Review CFD report"></div>
+<div class="field"><label>Project / Department</label><input id="project" list="projectSuggestions" placeholder="Example: SO2 Scrubber"></div>
+<div class="field"><label>Work Category Folder</label><select id="folder"><option value="">No folder</option></select></div>
+<div class="field"><label>PIC</label><input id="pic" placeholder="Person in charge name"></div>
+<div class="field"><label>Project Deadline</label><div class="project-date-input"><output id="taskProjectTarget"></output><button type="button" onclick="editTaskProjectTarget()">Set project deadline</button></div></div><div class="field"><label for="taskStart">Task Start Date</label><input id="taskStart" type="date" min="1900-01-01" max="2200-12-31"></div><div class="field"><label for="due">Task Deadline</label><input id="due" type="date"></div>
+<div class="field"><label>Status</label><select id="status"><option>Open</option><option>In Progress</option><option>Review</option><option>Done</option></select></div>
+<div class="field full"><label>Notes / Last Update</label><textarea id="note" placeholder="Latest progress or impediments (optional)"></textarea></div>
+</div>
+<details class="advanced-settings"><summary>⚙ Hierarchy Settings · optional</summary><div class="level-config">
+  <div class="level-config-head"><div><strong>Work Detail Structure</strong><div class="foot">Define number of levels and level names manually.</div></div><button type="button" id="addLevel" class="small blue">＋ Add level</button></div>
+  <div class="field" style="max-width:220px;margin-top:10px"><label>Number of levels (including main Task)</label><input id="levelCount" type="number" min="2" max="20" value="3"></div>
+  <div id="levelNames" class="level-name-list"></div>
+  <p class="foot" style="margin:9px 0 0">Example: Task → Subtask → Sub-subtask → Detail subtask. Up to 20 subtask levels (including main Task).</p>
+</div>
+</details><div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:8px"><strong id="detailTreeTitle">Task Details</strong><button type="button" id="addSub" class="small">＋ Add Level 2</button></div>
+<div id="rootDocuments"></div><div id="subEdit"></div>
+<p id="formError" class="inline-error hidden" role="alert"></p><div class="actions form-footer"><span class="draft-status" id="draftStatus">Enter task name to start.</span><button class="primary" type="submit">Save Task</button><button type="button" id="clear">Clear Form</button><button type="button" id="delete" class="hidden">Delete</button></div>
+</form>
+</div></details>
+<details class="input-accordion" id="inputNoteSection">
+<summary><span class="accordion-triangle">▶</span><span><strong>New Note</strong><small>Create meeting notes, decisions, ideas, or follow-ups</small></span></summary>
+<div class="accordion-content">
+<form id="inputNoteForm"><input type="hidden" id="inputNoteId"><div class="form">
+<div class="field full"><label>Note Title *</label><input id="inputNoteTitle" required placeholder="Example: Meeting notes for SO2 Scrubber project"></div>
+<div class="field"><label>Folder (optional)</label><select id="inputNoteFolder"><option value="">General / no folder</option></select></div>
+<div class="field"><label>Project (optional)</label><input id="inputNoteProject" placeholder="Example: SO2 Scrubber"></div>
+<div class="field full"><label>Note Content *</label><textarea id="inputNoteBody" required rows="5" placeholder="Write notes, decisions, issues, or follow-up actions..."></textarea></div>
+</div><div class="actions"><button class="primary" type="submit">＋ Save Note</button><button type="button" id="clearInputNote">Clear</button></div><p class="foot" style="margin:10px 0 0">Saved notes will automatically appear in the Notes menu.</p></form>
+</div></details>
+</section>
+</div>
+<div id="foldersView" class="view">
+<section class="panel">
+<div class="viewtitle"><h2>Work Category Folders</h2><span class="tag" id="folderCount">0 folders</span></div>
+<p class="foot">View, rename, or delete folders. To add a folder, use Input → Work Folders.</p>
+<hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><h2>Folder List</h2><div id="folderList"></div>
+</section></div>
+<div id="progressView" class="view">
+<section class="panel">
+<div class="viewtitle"><h2>Work Progress</h2><div class="actions" style="margin:0"><button type="button" id="btnExpandAllProgress" class="small" onclick="expandAllProgress()">▼ Expand All</button><button type="button" id="btnCollapseAllProgress" class="small" onclick="collapseAllProgress()">▶ Collapse All</button><button type="button" id="btnInputTask" class="blue" onclick="showView('inputView');if($('inputProjectSection'))$('inputProjectSection').open=true;$('title')?.focus()">＋ Add Task</button></div></div>
+<div class="toolbar"><label class="searchbox"><span>⌕</span><input id="search" aria-label="Search task or PIC" placeholder="Search task or PIC..."></label><select id="filter" aria-label="Filter status"><option value="all">All statuses</option><option>Open</option><option>In Progress</option><option>Review</option><option value="working">In progress and review</option></select><details class="data-menu"><summary>Data ▾</summary><div class="data-actions"><button id="export" type="button">Export backup</button><button id="import" type="button">Import backup</button></div></details><input id="file" class="hidden" type="file" accept=".json,application/json"></div>
+<div class="filter-row" aria-label="Filter deadline"><button type="button" class="filter-chip" data-due="all" aria-pressed="true">All</button><button type="button" class="filter-chip" data-due="late" aria-pressed="false">Overdue</button><button type="button" class="filter-chip" data-due="today" aria-pressed="false">Today</button><button type="button" class="filter-chip" data-due="week" aria-pressed="false">Next 7 days</button><select id="sortTasks" aria-label="Sort tasks"><option value="due">Earliest deadline</option><option value="title">Name A–Z</option></select><button type="button" class="small" onclick="clearTaskFilters()">Reset filter</button></div><div id="resultSummary" class="result-summary" aria-live="polite"></div><div class="section-label"><h2>Active Tasks</h2><span class="foot">Expand folder or project to view tasks</span></div>
+<div id="list"></div>
+<p class="foot">Data is saved in this browser. Export JSON to backup or transfer data.</p>
+</section>
+</div>
+<div id="notesView" class="view">
+<section class="panel">
+<div class="viewtitle"><div><h2>Notes</h2><p class="foot" style="margin:5px 0 0">List of meeting notes, ideas, decisions, and key information. To create or edit notes, use Input → New Note.</p></div><span class="tag" id="notesCount">0 notes</span></div>
+<div class="toolbar"><label class="searchbox"><span>⌕</span><input id="noteSearch" placeholder="Search title, content, or project..." aria-label="Search notes"></label><select id="noteFolderFilter" aria-label="Filter folder"><option value="all">All folders</option></select><button type="button" class="primary" onclick="showView('inputView');$('inputNoteSection').open=true;resetInputNoteForm();$('inputNoteSection').scrollIntoView({behavior:'smooth',block:'start'})">＋ New Note</button></div>
+<div id="notesList"></div><p class="foot">Notes are stored in this browser, separate from tasks. Use Input → New Note to add or edit notes.</p>
+</section></div>
+<div id="doneView" class="view">
+<section class="panel">
+<div class="viewtitle"><h2>✓ Completed Tasks</h2><span class="tag" id="doneCount">0 tasks</span></div>
+<p class="foot">All tasks with Done status are kept here. For revisions or add-on work, select “Reopen to Progress” or “Revision / Add-on”.</p>
+<div class="toolbar"><input id="doneSearch" placeholder="Search completed tasks..."></div>
+<div id="doneList"></div>
+</section>
+</div>
+<div id="dashboardView" class="view active">
+<div id="demoNotice" class="demo-notice hidden"><span>Sample data · Engineering portfolio</span><button type="button" onclick="this.parentElement.classList.add('hidden')" aria-label="Close sample data notice">Close</button></div><section class="dash-welcome">
+  <svg class="plant-drawing" viewBox="0 0 520 195" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><ellipse cx="112.5" cy="89" rx="37.5" ry="9"/><path d="M75 89v67q37.5 16 75 0v-67 M81 94v60 M140 93v61"/><ellipse cx="184.5" cy="101" rx="27.5" ry="9"/><path d="M157 101v56q27.5 16 55 0v-56 M163 106v49 M202 105v50"/><ellipse cx="416.0" cy="96" rx="41.0" ry="9"/><path d="M375 96v60q41.0 16 82 0v-60 M381 101v53 M447 100v54"/><path d="M238 162V51q0 -10 15.0 -10t15.0 10v111z M241 41v-8h24v8 M230 59v102 M235 59v102"/><path d="M232 61h42v-6h-42z"/><path d="M232 86h42v-6h-42z"/><path d="M232 111h42v-6h-42z"/><path d="M232 136h42v-6h-42z"/><path d="M303 162V28q0 -10 13.0 -10t13.0 10v134z M306 18v-8h20v8 M295 36v125 M300 36v125"/><path d="M297 38h38v-6h-38z"/><path d="M297 63h38v-6h-38z"/><path d="M297 88h38v-6h-38z"/><path d="M297 113h38v-6h-38z"/><path d="M297 138h38v-6h-38z"/><path d="M345 162V65q0 -10 8.5 -10t8.5 10v97z M348 55v-8h11v8 M337 73v88 M342 73v88"/><path d="M339 75h29v-6h-29z"/><path d="M339 100h29v-6h-29z"/><path d="M339 125h29v-6h-29z"/><path d="M339 150h29v-6h-29z"/><path d="M45 163h16v-20h152v-9h76v15h110v9h81"/><path d="M45 169h16v-20h152v-9h76v15h110v9h81"/><path d="M45 175h16v-20h152v-9h76v15h110v9h81"/><path d="M27 174h459 M216 153V85h65v69 M222 151V91h53v60"/></svg><div class="hero-content"><h2>EPC Project Controls</h2><p>Monitor engineering progress, task deadlines, and document issuance.</p></div>
+  <button type="button" class="primary dash-cta" onclick="startNewTask()">＋ Add Task</button><button class="hero-secondary" type="button" onclick="showView('ganttView')">View schedule <span aria-hidden="true">↗</span></button></section>
+<section class="stats dash-stats">
+  <button type="button" class="stat" onclick="openStatusList('all')"><div class="stat-top"><span>Active Tasks</span><span class="stat-icon stat-icon-blue">≡</span></div><strong id="statTotal">0</strong><small class="stat-caption">All open tasks</small></button>
+  <button type="button" class="stat" onclick="openStatusList('Open')"><div class="stat-top"><span>Not Started</span><span class="stat-icon stat-icon-gray">○</span></div><strong id="statOpen">0</strong><small class="stat-caption">Not started yet</small></button>
+  <button type="button" class="stat" onclick="openStatusList('working')"><div class="stat-top"><span>In Progress</span><span class="stat-icon stat-icon-orange">↗</span></div><strong id="statDoing">0</strong><small class="stat-caption">In progress or under review</small></button>
+  <button type="button" class="stat" onclick="openStatusList('Done')"><div class="stat-top"><span>Completed</span><span class="stat-icon stat-icon-green">✓</span></div><strong id="statDone">0</strong><small class="stat-caption">Closed tasks</small></button>
+</section>
+<section class="dash-main-grid">
+  <article class="panel dash-overview-card"><div class="dash-section-head"><div><div class="dash-kicker">PERFORMANCE</div><h2>Overall Progress</h2></div><span class="dash-live"><i></i> Auto-updated</span></div>
+    <div class="dash-overview-content"><div id="overallDonut" class="donut overall-donut dash-overall-donut" style="--angle:0deg"><span id="overallPct">0%</span></div><div class="dash-overview-copy"><strong>Average Task Progress</strong><p id="overallDescription">No tasks to calculate yet.</p><div class="chartlegend"><span><i class="dot overall-dot"></i>Progress achieved</span><span><i class="dot remain"></i>Remaining progress</span></div></div></div>
+  </article>
+  <article class="panel dash-attention-card"><div class="dash-section-head"><div><div class="dash-kicker">ACTION ITEMS</div><h2>Work Priorities</h2></div><span class="tag" id="attentionCount">0 tasks</span></div><p class="foot dash-attention-intro">Up to four active tasks, sorted by earliest deadline.</p><div id="attentionList"></div></article>
+</section>
+<section class="panel issue-panel"><div class="dash-section-head"><h2>Document Issuance</h2><button type="button" onclick="openRegister('')">Open register ↗</button></div><div id="issueCounts"></div></section><section class="panel dash-folders-panel"><div class="dash-section-head"><div><div class="dash-kicker">WORK PORTFOLIO</div><h2>Folder & Project Progress</h2><p class="foot">Select a folder or project to view its progress details.</p></div><span class="tag" id="dashboardFolderCount">0 folders</span></div><div id="folderDashboard" class="dash-folder-grid"></div></section><details class="help-panel"><summary>Quick guide · start here</summary><ol><li><strong>Create task:</strong> click Add Task. Task name is required; other fields are optional.</li><li><strong>Break down work:</strong> add subtasks. Open Hierarchy Settings to change level names or count.</li><li><strong>Monitor:</strong> open Tasks, search by name/PIC, or use deadline filters.</li><li><strong>Complete:</strong> check off the main task. Tasks move to Done and can be reopened.</li><li><strong>Backup:</strong> Tasks → Data → Export backup. Data is stored in this browser.</li></ol><p>Shortcut: <kbd>Alt + N</kbd> add task · <kbd>Alt + F</kbd> find tasks.</p></details>
+</div>
+</main>
+
+<dialog id="loginDialog">
+  <div class="login-modal-header">
+    <div class="brandline">
+      <div class="brandmark"><img src="./src/Logo1.webp" alt="Infimech Logo" class="brand-logo-img"></div>
+      <div>
+        <h1 style="margin:0;font-size:20px;letter-spacing:1.5px;">INFIMECH</h1>
+        <p style="margin:0;font-size:10px;color:#a4b4ca;letter-spacing:1px;">PROJECT CONTROLS</p>
+      </div>
+    </div>
+    <div style="font-size:12px;color:#dae6ef;margin-top:6px;">Sign in to ERP Workspace</div>
+  </div>
+  <div class="login-modal-body">
+    <div id="loginError" class="hidden"></div>
+    <form id="loginForm">
+      <div class="field">
+        <label for="loginUsername">Username or Email</label>
+        <input type="text" id="loginUsername" placeholder="Enter username" required autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="loginPassword">Password</label>
+        <input type="password" id="loginPassword" placeholder="Enter password" required autocomplete="current-password">
+      </div>
+      <button type="submit" id="loginSubmitBtn">Sign in to Workspace</button>
+    </form>
+    <div style="margin-top:14px;text-align:center;font-size:11px;color:#667085;">
+      Using Infimech ERP account and credentials.
+    </div>
+  </div>
+</dialog>
+
+<div class="undo-banner hidden" id="undoBanner" role="status"><span id="undoMessage"></span><button type="button" onclick="performUndo()">Undo</button><button type="button" class="dismiss" aria-label="Close notification" onclick="this.parentElement.classList.add('hidden');undoAction=null">×</button></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="./src/app.js"></script>
+</body>
+</html>

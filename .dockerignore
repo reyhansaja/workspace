@@ -1,0 +1,12 @@
+node_modules
+client/node_modules
+server/node_modules
+client/dist
+.git
+.gitignore
+*.log
+*.tmp
+inspect*.js
+test*.js
+build_client.js
+combine_css.js

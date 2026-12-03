@@ -1,0 +1,11 @@
+{
+  "name": "infimech-project-controls-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "start": "node server/index.js",
+    "server": "node server/index.js"
+  }
+}
