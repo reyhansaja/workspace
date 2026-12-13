@@ -1,161 +1,617 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Infimech | EPC Project Controls</title>
+<title>Infimech | Kendali Proyek EPC</title>
 <link rel="icon" type="image/webp" href="./src/Logo1.webp">
 <link rel="stylesheet" href="./src/styles/imxRevC.css">
+<link rel="stylesheet" href="./src/styles/ux-fixes.css">
 </head>
 <body>
 
-<a class="skip-link" href="#workspaceMain">Skip to content</a><header><a href="https://infimech-erp-client-583320051925.asia-southeast1.run.app/" target="_self" class="brandline" title="Open Infimech ERP"><div class="brandmark"><img src="./src/Logo1.webp" alt="Infimech Logo" class="brand-logo-img"></div><div><h1>INFIMECH</h1><p>PROJECT CONTROLS</p></div></a><div class="side-caption">WORKSPACE</div>
-<div class="side-footer" id="sideUserPanel">
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
-    <strong><span class="side-dot" style="background:#198754"></span> <span id="sideUserName">User</span></strong>
-    <span id="sideUserRole" style="font-size:10px;background:rgba(255,255,255,0.2);padding:2px 6px;border-radius:4px;color:#fff;">Role</span>
-  </div>
-  <div style="font-size:10px;color:#a4b4ca;margin-bottom:8px;" id="sideDbStatus">Connected to ERP Database</div>
-  <div style="display:flex;gap:6px;">
-    <button type="button" id="loginBtnTrigger" style="display:none;padding:5px 10px;font-size:11px;background:#2563eb;border:0;color:#fff;border-radius:6px;cursor:pointer;">Login</button>
-    <button type="button" id="refreshDataBtn" title="Sync database" style="flex:1;padding:5px 8px;font-size:11px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);color:#fff;border-radius:6px;cursor:pointer;">↻ Sync</button>
-    <button type="button" id="logoutBtn" title="Logout" style="padding:5px 10px;font-size:11px;background:rgba(242,140,40,0.8);border:1px solid #F28C28;color:#fff;border-radius:6px;cursor:pointer;">Logout</button>
-  </div>
-</div>
-<button type="button" id="menuSwitch" aria-expanded="false" aria-controls="mainNav">☰ &nbsp; Menu</button></header>
-<nav id="mainNav" class="navbar" aria-label="Main navigation"><button class="navbtn active" data-view="dashboardView" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>Dashboard</button><button class="navbtn" data-view="ganttView" type="button"><span class="nav-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M4 3v17h17 M7 6h6 M10 10h7 M14 14h6"/></svg></span>Gantt Chart</button><button class="navbtn" data-view="projectsView" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 7h7l2 2h9v12H3zM7 13h10M7 17h6"/><path d="M3 7V3h7l2 2h9v4"/></svg></span>Project Tracking</button><button class="navbtn" data-view="progressView" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8 9 2 2 5-5M8 16h8"/></svg></span>Tasks</button><button class="navbtn" data-view="registerView" type="button"><span class="nav-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M4 4h6l2 3h8v13H4z M8 12h8 M8 16h5"/></svg></span>Document Register</button><button class="navbtn" data-view="notesView" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H5v18h14V8zM14 3v5h5M8 12h8M8 16h5"/></svg></span>Notes<span id="navNotesCount" class="tag">0</span></button><button class="navbtn" data-view="doneView" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></span>Done<span id="navDoneCount" class="tag">0</span></button><button class="navbtn" data-view="inputView" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Add New</button></nav><div class="workspace-top"><div class="breadcrumb">Workspace &nbsp; / &nbsp; <strong id="pageName">Dashboard</strong></div><div class="top-right"><span class="top-date" id="todayLabel"></span><span class="avatar" title="Infimech Harmoni Teknologi">IM</span></div></div>
-<main id="workspaceMain"><section class="view" id="registerView"><div class="viewtitle"><div><h2>Document Register</h2></div><div id="registerModes" role="group" aria-label="Document view"><span>View</span><button type="button" data-mode="list">List</button><button type="button" data-mode="icons">Icons</button><button type="button" data-mode="large">Large icons</button></div></div><article class="panel"><div class="register-tools"><label>Search document<input id="docQuery" type="search" placeholder="Document name, project, or task"></label><label>Issuance purpose<select id="docFilter"><option value="">All purposes</option></select></label></div><div id="registerResult" aria-live="polite"></div></article></section><div id="ganttView" class="view"><div class="project-list-header"><div><div class="dash-eyebrow">PROJECT SCHEDULE</div><h2>Gantt Chart</h2><p class="helper">Schedule, work hierarchy, and activity relationships in a single view.</p></div><button type="button" onclick="ganttToday()">◎ Today</button></div><div class="gantt-tools"><label>Project<select id="ganttProject" aria-label="Project Gantt"></select></label><label>Scale<select id="ganttScale"><option value="day">Daily</option><option value="week" selected>Weekly</option><option value="month">Monthly</option></select></label><button type="button" onclick="ganttCollapsed.clear();renderGantt()">Expand all</button><button type="button" onclick="ganttRows().filter(r=>r.childKeys.length).forEach(r=>ganttCollapsed.add(r.key));renderGantt()">Collapse all</button></div><div id="ganttSummary" class="guidance"></div><div class="gantt-legend"><span>● Start</span><span>◆ Deadline</span><span><i style="background:#3487ec"></i>Schedule</span><span><i style="background:#1b52a4"></i>Progress</span><span><i style="background:#74879e"></i>Parent summary</span><span><i style="background:#d580b4"></i>Today</span><span>↳ Finish-to-Start</span></div><p class="helper">Click name or bar to configure dates and predecessors. Dependency line connects predecessor end to successor start; date changes do not automatically shift other activities.</p><div id="ganttViewport" class="gantt-viewport" tabindex="0" aria-label="Project schedule, scroll horizontally to view timeline"><div id="ganttCanvas"></div></div><div id="ganttWarnings" class="helper" aria-live="polite"></div></div><dialog id="ganttDialog" class="project-dialog" aria-labelledby="ganttDialogTitle"><div class="project-detail-head"><h2 id="ganttDialogTitle">Edit Schedule</h2><button type="button" onclick="$('ganttDialog').close()" aria-label="Close">×</button></div><p id="ganttDialogContext" class="helper"></p><form id="ganttForm"><div class="form"><div class="field"><label for="ganttStart">Start</label><input id="ganttStart" type="date"></div><div class="field"><label for="ganttFinish">Finish / deadline</label><input id="ganttFinish" type="date"></div><div class="field full"><label for="ganttPredecessors">Predecessor · tasks that must finish first</label><div id="ganttPredecessors" class="gantt-predecessors"></div></div></div><p class="helper">Duration is calculated in calendar days, including start and finish dates. Parent summary covers the parent date range and all its descendants.</p><p id="ganttError" class="inline-error" role="alert"></p><div class="actions"><button type="button" onclick="$('ganttDialog').close()">Cancel</button><button type="submit" class="primary">Save schedule</button></div></form></dialog><dialog id="attachmentDialog" class="project-dialog attachment-dialog" aria-labelledby="attachmentHeading"><div class="project-detail-head"><div><h2 id="attachmentHeading">Task Attachments</h2><p id="attachmentContext" class="helper"></p></div><button type="button" onclick="$('attachmentDialog').close()" aria-label="Close attachments">×</button></div><p class="guidance">Upload files to this browser storage or add document links. Use Export backup to transfer files to another browser/device.</p><label for="attachmentPurpose">Document issuance purpose</label><select id="attachmentPurpose"><option value="For Information">IFI · For Information</option><option value="For Review">IFR · For Review</option><option value="For Approval">IFA · For Approval</option><option value="For Construction">IFC · For Construction</option></select><div class="attachment-add"><label for="attachmentFiles">Upload files · multiple allowed</label><input id="attachmentFiles" type="file" multiple><button type="button" id="uploadAttachments" class="blue">Upload files</button></div><details class="attachment-add"><summary>＋ Add document link</summary><form id="attachmentLinkForm"><label for="attachmentLinkName">Document name</label><input id="attachmentLinkName" required placeholder="Example: Drawing Rev. 01"><label for="attachmentLinkUrl">View Link (https://…)</label><input id="attachmentLinkUrl" type="url" required placeholder="https://..."><label for="attachmentDownloadUrl">Direct Download Link · optional</label><input id="attachmentDownloadUrl" type="url" placeholder="https://..."><p class="helper">Download link follows file provider permissions and settings. Without a direct download link, the button opens the document source.</p><button type="submit">Save link</button></form></details><p id="attachmentMessage" role="status" aria-live="polite" class="helper"></p><div id="attachmentList"></div></dialog><dialog id="filePreviewDialog" class="project-dialog preview-dialog" aria-labelledby="filePreviewTitle"><div class="project-detail-head"><h2 id="filePreviewTitle">Preview</h2><button type="button" onclick="$('filePreviewDialog').close()" aria-label="Close preview">×</button></div><div id="filePreviewBody"></div></dialog><div id="projectsView" class="view"><div class="project-list-header"><div><div class="dash-eyebrow">PROJECT CONTROL</div><h2>Project Tracking</h2><p class="helper">Monitor projects from planning to completion.</p></div><button type="button" class="primary" onclick="openProjectEditor()">＋ New Project</button></div><div id="projectStats" class="project-stat-bar"></div><div class="project-search-toolbar"><input id="projectSearch" aria-label="Search project, client, or PIC" placeholder="Search project, client, or PIC..."><select id="projectStateFilter" aria-label="Filter project status"><option value="all">All statuses</option><option>Not Started</option><option>In Progress</option><option>Overdue</option><option>Completed</option></select></div><p class="project-status-note">Progress = average task progress. Status reflects tasks and deadlines. Key milestones: Preparation → On Going → Finishing → Done. Stage is manually selected and separate from task progress.</p><div id="projectResults" class="project-result" aria-live="polite"></div><div id="projectGrid" class="project-grid"></div><section id="projectDetail" class="panel hidden" style="margin-top:24px;scroll-margin-top:135px"></section></div>
-<dialog id="projectDialog" class="project-dialog" aria-labelledby="projectEditorHeading"><div class="project-detail-head"><h2 id="projectEditorHeading">New Project</h2><button type="button" onclick="$('projectDialog').close()" aria-label="Close project form">×</button></div><p class="helper">Project name is required. Link tasks through matching project and folder names.</p><form id="projectForm"><input id="projectEditKey" type="hidden"><div class="form"><div class="field full"><label for="projectName">Project Name *</label><input id="projectName" required placeholder="Example: CFD SO2 Scrubber"></div><div class="field"><label for="projectFolder">Folder</label><select id="projectFolder"></select></div><div class="field"><label for="projectClient">Client</label><input id="projectClient" placeholder="Company name / internal"></div><div class="field"><label for="projectOwner">Project Manager / PIC</label><input id="projectOwner" placeholder="Person in charge of project"></div><div class="field"><label for="projectPriority">Priority</label><select id="projectPriority"><option>Normal</option><option>High</option><option>Low</option></select></div><div class="field"><label for="projectStart">Start Date</label><input id="projectStart" type="date"></div><div class="field"><label for="projectDue">Project Deadline</label><input id="projectDue" type="date"></div><div class="field full"><label for="projectDescription">Scope / Project Update</label><textarea id="projectDescription" placeholder="Scope of work, expected deliverables, or issues..."></textarea></div><div class="field full"><label for="projectStage">Project Milestone Stage</label><select id="projectStage"><option>Preparation</option><option>On Going</option><option>Finishing</option><option>Done</option></select><span class="helper">Select active stage. Previous stages are marked achieved; task progress is still calculated from work.</span></div><div class="field full"><label for="projectMilestones">Additional milestones · one per line (optional)</label><textarea id="projectMilestones" placeholder="Kick-off
-Model completed
-Result review
-Final report"></textarea><span class="helper">Key milestones: Preparation → On Going → Finishing → Done. Additional milestone items can still be checked off.</span></div></div><p id="projectFormError" class="inline-error" role="alert"></p><div class="actions"><button type="button" onclick="$('projectDialog').close()">Cancel</button><button type="submit" class="primary">Save project</button></div></form></dialog>
-<datalist id="projectSuggestions"></datalist><div id="inputView" class="view"><div class="quick-create"><button type="button" onclick="openProjectEditor(null)">＋ New Project</button><button type="button" class="blue" onclick="focusInputSection('inputProjectSection','title')">＋ New Task</button><button type="button" onclick="focusInputSection('inputFolderSection','folderName')">＋ Folder</button><button type="button" onclick="focusInputSection('inputNoteSection','inputNoteTitle')">＋ Note</button></div>
-<section class="panel">
-<div class="viewtitle"><div><h2>Add & Manage Work</h2><p class="foot" style="margin:5px 0 0">Create tasks, organize folders, or record meeting notes in one place.</p></div></div>
-<details class="input-accordion" id="inputFolderSection">
-<summary><span class="accordion-triangle">▶</span><span><strong>Work Folders</strong><small>Add or manage work categories</small></span></summary>
-<div class="accordion-content">
-<form id="folderForm"><input type="hidden" id="folderId"><div class="form"><div class="field full"><label>Folder Name *</label><input id="folderName" required placeholder="Example: IT, Simulation, Internal Management"></div><div class="field full"><label>Description (optional)</label><input id="folderDescription" placeholder="Types of work in this folder"></div></div><div class="actions"><button class="primary" type="submit" id="saveFolderBtn">＋ Add Folder</button><button type="button" id="cancelFolderEdit" class="hidden">Cancel Edit</button></div></form>
-<div id="inputFolderList" style="margin-top:14px"></div>
-</div></details>
-<details class="input-accordion" id="inputProjectSection" open>
-<summary><span class="accordion-triangle">▶</span><span><strong>Task & Work Details</strong><small>Add projects and tasks to be completed</small></span></summary>
-<div class="accordion-content">
-<h2 id="formTitle">Add Task</h2><p class="helper">Start with task name. Save the task first, then use the Attachments button on the task or details to add files/links.</p><div id="draftNotice" class="guidance hidden"><strong>Previous draft available</strong><p>Continue work that was not yet saved.</p><button type="button" onclick="restoreDraft()">Restore draft</button> <button type="button" onclick="discardDraft()">Discard draft</button></div>
-<form id="form">
-<input type="hidden" id="id">
-<div class="form">
-<div class="field full"><label>Task Name *</label><input id="title" required placeholder="Example: Review CFD report"></div>
-<div class="field"><label>Project / Department</label><input id="project" list="projectSuggestions" placeholder="Example: SO2 Scrubber"></div>
-<div class="field"><label>Work Category Folder</label><select id="folder"><option value="">No folder</option></select></div>
-<div class="field"><label>PIC</label><input id="pic" placeholder="Person in charge name"></div>
-<div class="field"><label>Project Deadline</label><div class="project-date-input"><output id="taskProjectTarget"></output><button type="button" onclick="editTaskProjectTarget()">Set project deadline</button></div></div><div class="field"><label for="taskStart">Task Start Date</label><input id="taskStart" type="date" min="1900-01-01" max="2200-12-31"></div><div class="field"><label for="due">Task Deadline</label><input id="due" type="date"></div>
-<div class="field"><label>Status</label><select id="status"><option>Open</option><option>In Progress</option><option>Review</option><option>Done</option></select></div>
-<div class="field full"><label>Notes / Last Update</label><textarea id="note" placeholder="Latest progress or impediments (optional)"></textarea></div>
-</div>
-<details class="advanced-settings"><summary>⚙ Hierarchy Settings · optional</summary><div class="level-config">
-  <div class="level-config-head"><div><strong>Work Detail Structure</strong><div class="foot">Define number of levels and level names manually.</div></div><button type="button" id="addLevel" class="small blue">＋ Add level</button></div>
-  <div class="field" style="max-width:220px;margin-top:10px"><label>Number of levels (including main Task)</label><input id="levelCount" type="number" min="2" max="20" value="3"></div>
-  <div id="levelNames" class="level-name-list"></div>
-  <p class="foot" style="margin:9px 0 0">Example: Task → Subtask → Sub-subtask → Detail subtask. Up to 20 subtask levels (including main Task).</p>
-</div>
-</details><div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:8px"><strong id="detailTreeTitle">Task Details</strong><button type="button" id="addSub" class="small">＋ Add Level 2</button></div>
-<div id="rootDocuments"></div><div id="subEdit"></div>
-<p id="formError" class="inline-error hidden" role="alert"></p><div class="actions form-footer"><span class="draft-status" id="draftStatus">Enter task name to start.</span><button class="primary" type="submit">Save Task</button><button type="button" id="clear">Clear Form</button><button type="button" id="delete" class="hidden">Delete</button></div>
-</form>
-</div></details>
-<details class="input-accordion" id="inputNoteSection">
-<summary><span class="accordion-triangle">▶</span><span><strong>New Note</strong><small>Create meeting notes, decisions, ideas, or follow-ups</small></span></summary>
-<div class="accordion-content">
-<form id="inputNoteForm"><input type="hidden" id="inputNoteId"><div class="form">
-<div class="field full"><label>Note Title *</label><input id="inputNoteTitle" required placeholder="Example: Meeting notes for SO2 Scrubber project"></div>
-<div class="field"><label>Folder (optional)</label><select id="inputNoteFolder"><option value="">General / no folder</option></select></div>
-<div class="field"><label>Project (optional)</label><input id="inputNoteProject" placeholder="Example: SO2 Scrubber"></div>
-<div class="field full"><label>Note Content *</label><textarea id="inputNoteBody" required rows="5" placeholder="Write notes, decisions, issues, or follow-up actions..."></textarea></div>
-</div><div class="actions"><button class="primary" type="submit">＋ Save Note</button><button type="button" id="clearInputNote">Clear</button></div><p class="foot" style="margin:10px 0 0">Saved notes will automatically appear in the Notes menu.</p></form>
-</div></details>
-</section>
-</div>
-<div id="foldersView" class="view">
-<section class="panel">
-<div class="viewtitle"><h2>Work Category Folders</h2><span class="tag" id="folderCount">0 folders</span></div>
-<p class="foot">View, rename, or delete folders. To add a folder, use Input → Work Folders.</p>
-<hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><h2>Folder List</h2><div id="folderList"></div>
-</section></div>
-<div id="progressView" class="view">
-<section class="panel">
-<div class="viewtitle"><h2>Work Progress</h2><div class="actions" style="margin:0"><button type="button" id="btnExpandAllProgress" class="small" onclick="expandAllProgress()">▼ Expand All</button><button type="button" id="btnCollapseAllProgress" class="small" onclick="collapseAllProgress()">▶ Collapse All</button><button type="button" id="btnInputTask" class="blue" onclick="showView('inputView');if($('inputProjectSection'))$('inputProjectSection').open=true;$('title')?.focus()">＋ Add Task</button></div></div>
-<div class="toolbar"><label class="searchbox"><span>⌕</span><input id="search" aria-label="Search task or PIC" placeholder="Search task or PIC..."></label><select id="filter" aria-label="Filter status"><option value="all">All statuses</option><option>Open</option><option>In Progress</option><option>Review</option><option value="working">In progress and review</option></select><details class="data-menu"><summary>Data ▾</summary><div class="data-actions"><button id="export" type="button">Export backup</button><button id="import" type="button">Import backup</button></div></details><input id="file" class="hidden" type="file" accept=".json,application/json"></div>
-<div class="filter-row" aria-label="Filter deadline"><button type="button" class="filter-chip" data-due="all" aria-pressed="true">All</button><button type="button" class="filter-chip" data-due="late" aria-pressed="false">Overdue</button><button type="button" class="filter-chip" data-due="today" aria-pressed="false">Today</button><button type="button" class="filter-chip" data-due="week" aria-pressed="false">Next 7 days</button><select id="sortTasks" aria-label="Sort tasks"><option value="due">Earliest deadline</option><option value="title">Name A–Z</option></select><button type="button" class="small" onclick="clearTaskFilters()">Reset filter</button></div><div id="resultSummary" class="result-summary" aria-live="polite"></div><div class="section-label"><h2>Active Tasks</h2><span class="foot">Expand folder or project to view tasks</span></div>
-<div id="list"></div>
-<p class="foot">Data is saved in this browser. Export JSON to backup or transfer data.</p>
-</section>
-</div>
-<div id="notesView" class="view">
-<section class="panel">
-<div class="viewtitle"><div><h2>Notes</h2><p class="foot" style="margin:5px 0 0">List of meeting notes, ideas, decisions, and key information. To create or edit notes, use Input → New Note.</p></div><span class="tag" id="notesCount">0 notes</span></div>
-<div class="toolbar"><label class="searchbox"><span>⌕</span><input id="noteSearch" placeholder="Search title, content, or project..." aria-label="Search notes"></label><select id="noteFolderFilter" aria-label="Filter folder"><option value="all">All folders</option></select><button type="button" class="primary" onclick="showView('inputView');$('inputNoteSection').open=true;resetInputNoteForm();$('inputNoteSection').scrollIntoView({behavior:'smooth',block:'start'})">＋ New Note</button></div>
-<div id="notesList"></div><p class="foot">Notes are stored in this browser, separate from tasks. Use Input → New Note to add or edit notes.</p>
-</section></div>
-<div id="doneView" class="view">
-<section class="panel">
-<div class="viewtitle"><h2>✓ Completed Tasks</h2><span class="tag" id="doneCount">0 tasks</span></div>
-<p class="foot">All tasks with Done status are kept here. For revisions or add-on work, select “Reopen to Progress” or “Revision / Add-on”.</p>
-<div class="toolbar"><input id="doneSearch" placeholder="Search completed tasks..."></div>
-<div id="doneList"></div>
-</section>
-</div>
-<div id="dashboardView" class="view active">
-<div id="demoNotice" class="demo-notice hidden"><span>Sample data · Engineering portfolio</span><button type="button" onclick="this.parentElement.classList.add('hidden')" aria-label="Close sample data notice">Close</button></div><section class="dash-welcome">
-  <svg class="plant-drawing" viewBox="0 0 520 195" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><ellipse cx="112.5" cy="89" rx="37.5" ry="9"/><path d="M75 89v67q37.5 16 75 0v-67 M81 94v60 M140 93v61"/><ellipse cx="184.5" cy="101" rx="27.5" ry="9"/><path d="M157 101v56q27.5 16 55 0v-56 M163 106v49 M202 105v50"/><ellipse cx="416.0" cy="96" rx="41.0" ry="9"/><path d="M375 96v60q41.0 16 82 0v-60 M381 101v53 M447 100v54"/><path d="M238 162V51q0 -10 15.0 -10t15.0 10v111z M241 41v-8h24v8 M230 59v102 M235 59v102"/><path d="M232 61h42v-6h-42z"/><path d="M232 86h42v-6h-42z"/><path d="M232 111h42v-6h-42z"/><path d="M232 136h42v-6h-42z"/><path d="M303 162V28q0 -10 13.0 -10t13.0 10v134z M306 18v-8h20v8 M295 36v125 M300 36v125"/><path d="M297 38h38v-6h-38z"/><path d="M297 63h38v-6h-38z"/><path d="M297 88h38v-6h-38z"/><path d="M297 113h38v-6h-38z"/><path d="M297 138h38v-6h-38z"/><path d="M345 162V65q0 -10 8.5 -10t8.5 10v97z M348 55v-8h11v8 M337 73v88 M342 73v88"/><path d="M339 75h29v-6h-29z"/><path d="M339 100h29v-6h-29z"/><path d="M339 125h29v-6h-29z"/><path d="M339 150h29v-6h-29z"/><path d="M45 163h16v-20h152v-9h76v15h110v9h81"/><path d="M45 169h16v-20h152v-9h76v15h110v9h81"/><path d="M45 175h16v-20h152v-9h76v15h110v9h81"/><path d="M27 174h459 M216 153V85h65v69 M222 151V91h53v60"/></svg><div class="hero-content"><h2>EPC Project Controls</h2><p>Monitor engineering progress, task deadlines, and document issuance.</p></div>
-  <button type="button" class="primary dash-cta" onclick="startNewTask()">＋ Add Task</button><button class="hero-secondary" type="button" onclick="showView('ganttView')">View schedule <span aria-hidden="true">↗</span></button></section>
-<section class="stats dash-stats">
-  <button type="button" class="stat" onclick="openStatusList('all')"><div class="stat-top"><span>Active Tasks</span><span class="stat-icon stat-icon-blue">≡</span></div><strong id="statTotal">0</strong><small class="stat-caption">All open tasks</small></button>
-  <button type="button" class="stat" onclick="openStatusList('Open')"><div class="stat-top"><span>Not Started</span><span class="stat-icon stat-icon-gray">○</span></div><strong id="statOpen">0</strong><small class="stat-caption">Not started yet</small></button>
-  <button type="button" class="stat" onclick="openStatusList('working')"><div class="stat-top"><span>In Progress</span><span class="stat-icon stat-icon-orange">↗</span></div><strong id="statDoing">0</strong><small class="stat-caption">In progress or under review</small></button>
-  <button type="button" class="stat" onclick="openStatusList('Done')"><div class="stat-top"><span>Completed</span><span class="stat-icon stat-icon-green">✓</span></div><strong id="statDone">0</strong><small class="stat-caption">Closed tasks</small></button>
-</section>
-<section class="dash-main-grid">
-  <article class="panel dash-overview-card"><div class="dash-section-head"><div><div class="dash-kicker">PERFORMANCE</div><h2>Overall Progress</h2></div><span class="dash-live"><i></i> Auto-updated</span></div>
-    <div class="dash-overview-content"><div id="overallDonut" class="donut overall-donut dash-overall-donut" style="--angle:0deg"><span id="overallPct">0%</span></div><div class="dash-overview-copy"><strong>Average Task Progress</strong><p id="overallDescription">No tasks to calculate yet.</p><div class="chartlegend"><span><i class="dot overall-dot"></i>Progress achieved</span><span><i class="dot remain"></i>Remaining progress</span></div></div></div>
-  </article>
-  <article class="panel dash-attention-card"><div class="dash-section-head"><div><div class="dash-kicker">ACTION ITEMS</div><h2>Work Priorities</h2></div><span class="tag" id="attentionCount">0 tasks</span></div><p class="foot dash-attention-intro">Up to four active tasks, sorted by earliest deadline.</p><div id="attentionList"></div></article>
-</section>
-<section class="panel issue-panel"><div class="dash-section-head"><h2>Document Issuance</h2><button type="button" onclick="openRegister('')">Open register ↗</button></div><div id="issueCounts"></div></section><section class="panel dash-folders-panel"><div class="dash-section-head"><div><div class="dash-kicker">WORK PORTFOLIO</div><h2>Folder & Project Progress</h2><p class="foot">Select a folder or project to view its progress details.</p></div><span class="tag" id="dashboardFolderCount">0 folders</span></div><div id="folderDashboard" class="dash-folder-grid"></div></section><details class="help-panel"><summary>Quick guide · start here</summary><ol><li><strong>Create task:</strong> click Add Task. Task name is required; other fields are optional.</li><li><strong>Break down work:</strong> add subtasks. Open Hierarchy Settings to change level names or count.</li><li><strong>Monitor:</strong> open Tasks, search by name/PIC, or use deadline filters.</li><li><strong>Complete:</strong> check off the main task. Tasks move to Done and can be reopened.</li><li><strong>Backup:</strong> Tasks → Data → Export backup. Data is stored in this browser.</li></ol><p>Shortcut: <kbd>Alt + N</kbd> add task · <kbd>Alt + F</kbd> find tasks.</p></details>
-</div>
-</main>
+<a class="skip-link" href="#main">Lewati ke konten</a>
 
-<dialog id="loginDialog">
-  <div class="login-modal-header">
-    <div class="brandline">
-      <div class="brandmark"><img src="./src/Logo1.webp" alt="Infimech Logo" class="brand-logo-img"></div>
+<header>
+  <a href="https://infimech-erp-client-583320051925.asia-southeast1.run.app/" target="_self" class="brandline" title="Buka Infimech ERP">
+    <div class="brandmark"><img src="./src/Logo1.webp" alt="Logo Infimech" class="brand-logo-img"></div>
+    <div><h1>INFIMECH</h1><p>KENDALI PROYEK</p></div>
+  </a>
+  <div class="side-caption">WORKSPACE</div>
+  <div class="side-footer" id="sideUserPanel">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+      <strong><span class="side-dot" style="background:#198754"></span> <span id="sideUserName">Tamu</span></strong>
+      <span id="sideUserRole" style="font-size:10px;background:rgba(255,255,255,0.2);padding:2px 6px;border-radius:4px;color:#fff;">Belum masuk</span>
+    </div>
+    <div style="font-size:10px;color:#a4b4ca;margin-bottom:8px;" id="sideDbStatus">Data tersimpan di browser ini</div>
+    <div style="display:flex;gap:6px;">
+      <button type="button" id="loginBtnTrigger" class="hidden" style="padding:5px 10px;font-size:11px;background:#2563eb;border:0;color:#fff;border-radius:6px;cursor:pointer;">Masuk</button>
+      <button type="button" id="syncBtn" title="Ambil data terbaru dari database ERP" style="flex:1;padding:5px 8px;font-size:11px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);color:#fff;border-radius:6px;cursor:pointer;">Sinkronkan</button>
+      <button type="button" id="logoutBtn" class="hidden" title="Keluar dari workspace" style="padding:5px 10px;font-size:11px;background:rgba(242,140,40,0.8);border:1px solid #F28C28;color:#fff;border-radius:6px;cursor:pointer;">Keluar</button>
+    </div>
+  </div>
+  <button type="button" id="menuSwitch" aria-expanded="false" aria-controls="mainNav">☰ Menu</button>
+</header>
+
+<nav id="mainNav" class="navbar" aria-label="Navigasi utama">
+  <button class="navbtn active" data-view="dashboardView" type="button" aria-current="page">
+    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>Dashboard
+  </button>
+  <button class="navbtn" data-view="ganttView" type="button">
+    <span class="nav-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M4 3v17h17 M7 6h6 M10 10h7 M14 14h6"/></svg></span>Jadwal
+  </button>
+  <button class="navbtn" data-view="projectsView" type="button">
+    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 7h7l2 2h9v12H3zM7 13h10M7 17h6"/><path d="M3 7V3h7l2 2h9v4"/></svg></span>Proyek
+  </button>
+  <button class="navbtn" data-view="tasksView" type="button">
+    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8 9 2 2 5-5M8 16h8"/></svg></span>Tugas<span id="navTaskCount" class="tag">0</span>
+  </button>
+  <button class="navbtn" data-view="registerView" type="button">
+    <span class="nav-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M4 4h6l2 3h8v13H4z M8 12h8 M8 16h5"/></svg></span>Dokumen
+  </button>
+  <button class="navbtn" data-view="notesView" type="button">
+    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H5v18h14V8zM14 3v5h5M8 12h8M8 16h5"/></svg></span>Catatan<span id="navNotesCount" class="tag">0</span>
+  </button>
+  <button class="navbtn" data-view="doneView" type="button">
+    <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></span>Selesai<span id="navDoneCount" class="tag">0</span>
+  </button>
+</nav>
+
+<div class="workspace-top">
+  <div class="breadcrumb">Workspace &nbsp; / &nbsp; <strong id="pageName">Dashboard</strong></div>
+  <div class="top-right">
+    <button type="button" class="primary" id="newTaskBtn">＋ Tugas Baru</button>
+    <button type="button" id="helpBtn" title="Panduan singkat dan arti singkatan">Bantuan</button>
+    <span class="top-date" id="todayLabel"></span>
+    <span class="avatar" id="userAvatar" title="Infimech Harmoni Teknologi">IM</span>
+  </div>
+</div>
+
+<main id="main">
+
+  <!-- DASHBOARD -->
+  <section class="view active" id="dashboardView">
+    <div id="demoNotice" class="demo-notice hidden">
+      <span>Data contoh · silakan hapus setelah mencoba</span>
+      <button type="button" id="dismissDemo" aria-label="Tutup pemberitahuan data contoh">Tutup</button>
+    </div>
+    <section class="dash-welcome">
+      <svg class="plant-drawing" viewBox="0 0 520 195" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><ellipse cx="112.5" cy="89" rx="37.5" ry="9"/><path d="M75 89v67q37.5 16 75 0v-67 M81 94v60 M140 93v61"/><ellipse cx="184.5" cy="101" rx="27.5" ry="9"/><path d="M157 101v56q27.5 16 55 0v-56 M163 106v49 M202 105v50"/><ellipse cx="416.0" cy="96" rx="41.0" ry="9"/><path d="M375 96v60q41.0 16 82 0v-60 M381 101v53 M447 100v54"/><path d="M238 162V51q0 -10 15.0 -10t15.0 10v111z M241 41v-8h24v8 M230 59v102 M235 59v102"/><path d="M232 61h42v-6h-42z"/><path d="M232 86h42v-6h-42z"/><path d="M232 111h42v-6h-42z"/><path d="M232 136h42v-6h-42z"/><path d="M303 162V28q0 -10 13.0 -10t13.0 10v134z M306 18v-8h20v8 M295 36v125 M300 36v125"/><path d="M297 38h38v-6h-38z"/><path d="M297 63h38v-6h-38z"/><path d="M297 88h38v-6h-38z"/><path d="M297 113h38v-6h-38z"/><path d="M297 138h38v-6h-38z"/><path d="M345 162V65q0 -10 8.5 -10t8.5 10v97z M348 55v-8h11v8 M337 73v88 M342 73v88"/><path d="M339 75h29v-6h-29z"/><path d="M339 100h29v-6h-29z"/><path d="M339 125h29v-6h-29z"/><path d="M339 150h29v-6h-29z"/><path d="M45 163h16v-20h152v-9h76v15h110v9h81"/><path d="M45 169h16v-20h152v-9h76v15h110v9h81"/><path d="M45 175h16v-20h152v-9h76v15h110v9h81"/><path d="M27 174h459 M216 153V85h65v69 M222 151V91h53v60"/></svg>
+      <div class="hero-content">
+        <h2>Kendali Proyek EPC</h2>
+        <p>Pantau progres pekerjaan, tenggat, dan penerbitan dokumen dalam satu tempat.</p>
+      </div>
+      <button type="button" class="primary dash-cta" data-action="new-task">＋ Tugas Baru</button>
+      <button class="hero-secondary" type="button" data-view="ganttView">Lihat jadwal</button>
+    </section>
+
+    <section class="stats dash-stats" id="dashStats" aria-label="Ringkasan tugas"></section>
+
+    <section class="dash-main-grid">
+      <article class="panel dash-overview-card">
+        <div class="dash-section-head">
+          <div>
+            <h2>Progres keseluruhan</h2>
+            <p class="foot">Rata-rata progres seluruh tugas. Tugas tanpa rincian dihitung dari statusnya.</p>
+          </div>
+        </div>
+        <div class="dash-overview-content">
+          <div id="overallDonut" class="donut overall-donut dash-overall-donut" style="--angle:0deg"><span id="overallPct">0%</span></div>
+          <div class="dash-overview-copy">
+            <p id="overallDescription">Belum ada tugas untuk dihitung.</p>
+            <div class="chartlegend">
+              <span><i class="dot overall-dot"></i>Sudah selesai</span>
+              <span><i class="dot remain"></i>Sisa pekerjaan</span>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article class="panel dash-attention-card">
+        <div class="dash-section-head">
+          <div>
+            <h2>Perlu dikerjakan</h2>
+            <p class="foot">Empat tugas aktif dengan tenggat terdekat.</p>
+          </div>
+          <span class="tag" id="attentionCount">0 tugas</span>
+        </div>
+        <div id="attentionList"></div>
+      </article>
+    </section>
+
+    <section class="panel issue-panel">
+      <div class="dash-section-head">
+        <div>
+          <h2>Penerbitan dokumen</h2>
+          <p class="foot">Jumlah dokumen per tujuan penerbitan. Klik salah satu untuk membuka daftarnya.</p>
+        </div>
+        <button type="button" data-action="open-register">Buka daftar dokumen</button>
+      </div>
+      <div id="issueCounts"></div>
+    </section>
+
+    <section class="panel dash-folders-panel">
+      <div class="dash-section-head">
+        <div>
+          <h2>Progres folder dan proyek</h2>
+          <p class="foot">Klik folder atau proyek untuk membuka rincian pekerjaannya.</p>
+        </div>
+        <span class="tag" id="dashboardFolderCount">0 folder</span>
+      </div>
+      <div id="folderDashboard" class="dash-folder-grid"></div>
+    </section>
+  </section>
+
+  <!-- JADWAL / GANTT -->
+  <section class="view" id="ganttView">
+    <div class="project-list-header">
       <div>
-        <h1 style="margin:0;font-size:20px;letter-spacing:1.5px;">INFIMECH</h1>
-        <p style="margin:0;font-size:10px;color:#a4b4ca;letter-spacing:1px;">PROJECT CONTROLS</p>
+        <h2>Jadwal proyek</h2>
+        <p class="helper">Batang biru menunjukkan rentang tanggal, belah ketupat menandai tenggat. Klik “Atur jadwal” pada baris pekerjaan untuk mengubah tanggal.</p>
       </div>
     </div>
-    <div style="font-size:12px;color:#dae6ef;margin-top:6px;">Sign in to ERP Workspace</div>
+    <div class="gantt-tools">
+      <label>Proyek<select id="ganttProject" aria-label="Pilih proyek"></select></label>
+      <label>Skala<select id="ganttScale" aria-label="Skala waktu">
+        <option value="day">Harian</option>
+        <option value="week" selected>Mingguan</option>
+        <option value="month">Bulanan</option>
+      </select></label>
+      <button type="button" id="ganttTodayBtn" title="Geser tampilan ke tanggal hari ini">Hari ini</button>
+      <button type="button" id="ganttExpandBtn">Buka semua</button>
+      <button type="button" id="ganttCollapseBtn">Tutup semua</button>
+    </div>
+    <div id="ganttSummary" class="guidance"></div>
+    <div class="gantt-legend">
+      <span><i style="background:#2563eb"></i>Rentang jadwal</span>
+      <span><i style="background:#1b52a4"></i>Progres</span>
+      <span><i style="background:#74879e"></i>Ringkasan proyek</span>
+      <span>◆ Tenggat</span>
+      <span>┆ Hari ini</span>
+      <span>→ Kegiatan yang harus selesai lebih dulu</span>
+    </div>
+    <p class="helper">Tanggal tidak bergeser otomatis. Bila satu kegiatan terlambat, atur tanggal kegiatan berikutnya secara manual.</p>
+    <div id="ganttViewport" class="gantt-viewport" tabindex="0" aria-label="Jadwal proyek, geser ke kanan untuk melihat waktu">
+      <div id="ganttCanvas"></div>
+    </div>
+    <div id="ganttWarnings" class="helper" aria-live="polite"></div>
+  </section>
+
+  <!-- PROYEK -->
+  <section class="view" id="projectsView">
+    <div class="project-list-header">
+      <div>
+        <h2>Proyek</h2>
+        <p class="helper">Pantau proyek dari persiapan sampai selesai. Progres, status, dan tahap dihitung otomatis dari tugas di dalamnya.</p>
+      </div>
+      <button type="button" class="primary" id="newProjectBtn">＋ Proyek Baru</button>
+    </div>
+    <div id="projectStats" class="project-stat-bar"></div>
+    <div class="project-search-toolbar">
+      <input id="projectSearch" aria-label="Cari proyek, klien, atau PIC" placeholder="Cari proyek, klien, atau PIC…">
+      <select id="projectStateFilter" aria-label="Filter status proyek">
+        <option value="all">Semua status</option>
+        <option value="Belum mulai">Belum mulai</option>
+        <option value="Berjalan">Berjalan</option>
+        <option value="Terlambat">Terlambat</option>
+        <option value="Selesai">Selesai</option>
+      </select>
+    </div>
+    <div id="projectResults" class="project-result" aria-live="polite"></div>
+    <div id="projectGrid" class="project-grid"></div>
+    <section id="projectDetail" class="panel hidden" style="margin-top:24px;scroll-margin-top:135px"></section>
+  </section>
+
+  <!-- TUGAS -->
+  <section class="view" id="tasksView">
+    <section class="panel">
+      <div class="viewtitle">
+        <div>
+          <h2>Tugas</h2>
+          <p class="foot">Daftar tugas yang belum selesai. Klik “Rincian” untuk melihat sub-tugas.</p>
+        </div>
+        <div class="actions" style="margin:0">
+          <button type="button" class="primary" data-action="new-task">＋ Tugas Baru</button>
+          <button type="button" data-action="manage-folders">Kelola folder</button>
+        </div>
+      </div>
+      <div class="toolbar">
+        <label class="searchbox"><input id="taskSearch" aria-label="Cari tugas" placeholder="Cari tugas, proyek, atau PIC…"></label>
+        <select id="taskStatusFilter" aria-label="Filter status tugas">
+          <option value="all">Semua status</option>
+          <option value="Open">Belum mulai</option>
+          <option value="In Progress">Dikerjakan</option>
+          <option value="Review">Review</option>
+        </select>
+        <select id="taskSort" aria-label="Urutkan tugas">
+          <option value="due">Tenggat terdekat</option>
+          <option value="title">Nama A–Z</option>
+        </select>
+        <details class="data-menu">
+          <summary title="Cadangan data">Cadangan</summary>
+          <div class="data-actions">
+            <button type="button" id="exportBackup">Unduh cadangan</button>
+            <button type="button" id="importBackup">Pulihkan cadangan</button>
+          </div>
+        </details>
+        <input id="importFile" class="hidden" type="file" accept=".json,application/json">
+      </div>
+      <div class="filter-row" aria-label="Filter tenggat">
+        <button type="button" class="filter-chip" data-due="all" aria-pressed="true">Semua tenggat</button>
+        <button type="button" class="filter-chip" data-due="late" aria-pressed="false">Terlambat</button>
+        <button type="button" class="filter-chip" data-due="today" aria-pressed="false">Hari ini</button>
+        <button type="button" class="filter-chip" data-due="week" aria-pressed="false">7 hari ke depan</button>
+        <button type="button" class="small" data-action="reset-filters">Reset filter</button>
+      </div>
+      <div id="taskResultSummary" class="result-summary" aria-live="polite"></div>
+      <div id="taskList"></div>
+      <p class="foot">Data tersimpan di browser ini. Gunakan Cadangan → Unduh cadangan untuk memindahkan data ke perangkat lain.</p>
+    </section>
+  </section>
+
+  <!-- DOKUMEN -->
+  <section class="view" id="registerView">
+    <div class="viewtitle">
+      <div>
+        <h2>Dokumen</h2>
+        <p class="foot">Dokumen dilampirkan pada tugas atau sub-tugas, lalu terkumpul di sini.</p>
+      </div>
+      <div id="registerModes" role="group" aria-label="Tampilan dokumen">
+        <span>Tampilan</span>
+        <button type="button" data-mode="list">Daftar</button>
+        <button type="button" data-mode="cards">Kartu</button>
+      </div>
+    </div>
+    <article class="panel">
+      <div class="register-tools">
+        <label>Cari dokumen<input id="docQuery" type="search" placeholder="Nama dokumen, proyek, atau tugas"></label>
+        <label>Tujuan penerbitan
+          <select id="docFilter"><option value="">Semua tujuan</option></select>
+        </label>
+        <label>Unggah ke tugas
+          <select id="docUploadTarget"></select>
+        </label>
+        <button type="button" class="primary" id="docUploadBtn">＋ Unggah dokumen</button>
+      </div>
+      <p class="helper">IFI/IFR/IFA/IFC adalah tingkat penerbitan dokumen: untuk informasi, untuk ditinjau, untuk disetujui, dan untuk pelaksanaan.</p>
+      <div id="registerResult" aria-live="polite"></div>
+    </article>
+  </section>
+
+  <!-- CATATAN -->
+  <section class="view" id="notesView">
+    <section class="panel">
+      <div class="viewtitle">
+        <div>
+          <h2>Catatan</h2>
+          <p class="foot">Catatan rapat, keputusan, dan hal penting. Catatan terpisah dari tugas dan tersimpan di browser ini.</p>
+        </div>
+        <div class="actions" style="margin:0">
+          <button type="button" class="primary" data-action="new-note">＋ Catatan Baru</button>
+        </div>
+      </div>
+      <div class="toolbar">
+        <label class="searchbox"><input id="noteSearch" aria-label="Cari catatan" placeholder="Cari judul, isi, atau proyek…"></label>
+        <select id="noteFolderFilter" aria-label="Filter folder"><option value="all">Semua folder</option></select>
+      </div>
+      <div id="notesList"></div>
+    </section>
+  </section>
+
+  <!-- SELESAI -->
+  <section class="view" id="doneView">
+    <section class="panel">
+      <div class="viewtitle">
+        <div>
+          <h2>Selesai</h2>
+          <p class="foot">Tugas dengan status Selesai. Ubah status menjadi “Dikerjakan” untuk membukanya kembali.</p>
+        </div>
+        <span class="tag" id="doneCount">0 tugas</span>
+      </div>
+      <div class="toolbar">
+        <label class="searchbox"><input id="doneSearch" aria-label="Cari tugas selesai" placeholder="Cari tugas selesai…"></label>
+      </div>
+      <div id="doneList"></div>
+    </section>
+  </section>
+
+</main>
+
+<!-- DIALOG: TUGAS -->
+<dialog id="taskDialog" class="project-dialog" aria-labelledby="taskDialogTitle">
+  <div class="project-detail-head">
+    <h2 id="taskDialogTitle">Tugas Baru</h2>
+    <button type="button" data-close aria-label="Tutup formulir tugas">×</button>
+  </div>
+  <form id="taskForm">
+    <input type="hidden" id="taskId">
+    <div class="form">
+      <div class="field full">
+        <label for="taskTitle">Nama tugas *</label>
+        <input id="taskTitle" required placeholder="Contoh: Tinjau hasil simulasi CFD">
+      </div>
+      <div class="field">
+        <label for="taskProject">Proyek</label>
+        <select id="taskProject"><option value="">Tanpa proyek</option></select>
+        <span class="helper">Pilih proyek agar tugas ikut terhitung di proyek tersebut.</span>
+      </div>
+      <div class="field">
+        <label for="taskFolder">Folder kerja</label>
+        <select id="taskFolder"><option value="">Tanpa folder</option></select>
+      </div>
+      <div class="field">
+        <label for="taskPic">PIC (penanggung jawab)</label>
+        <input id="taskPic" placeholder="Nama penanggung jawab">
+      </div>
+      <div class="field">
+        <label for="taskStatus">Status</label>
+        <select id="taskStatus">
+          <option value="Open">Belum mulai</option>
+          <option value="In Progress">Dikerjakan</option>
+          <option value="Review">Review</option>
+          <option value="Done">Selesai</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="taskStart">Tanggal mulai</label>
+        <input id="taskStart" type="date" min="1900-01-01" max="2200-12-31">
+      </div>
+      <div class="field">
+        <label for="taskDue">Tenggat</label>
+        <input id="taskDue" type="date" min="1900-01-01" max="2200-12-31">
+      </div>
+      <div class="field full">
+        <label for="taskNote">Catatan progres</label>
+        <textarea id="taskNote" placeholder="Perkembangan terakhir atau kendala (opsional)"></textarea>
+      </div>
+    </div>
+
+    <details class="advanced-settings">
+      <summary>Sub-tugas dan rincian · opsional</summary>
+      <p class="helper">Pecah pekerjaan menjadi bagian yang lebih kecil. Centang bagian yang sudah selesai.</p>
+      <div id="taskTree"></div>
+      <button type="button" class="small" id="addRootNode">＋ Tambah sub-tugas</button>
+    </details>
+
+    <div id="taskDocs"></div>
+
+    <p id="taskFormError" class="inline-error hidden" role="alert"></p>
+    <div class="actions form-footer">
+      <span class="draft-status" id="taskDialogHint">Nama tugas wajib diisi.</span>
+      <button type="button" id="deleteTaskBtn" class="hidden">Hapus tugas</button>
+      <button type="button" data-close>Batal</button>
+      <button type="submit" class="primary">Simpan tugas</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- DIALOG: FOLDER -->
+<dialog id="folderDialog" class="project-dialog" aria-labelledby="folderDialogTitle">
+  <div class="project-detail-head">
+    <h2 id="folderDialogTitle">Kelola folder</h2>
+    <button type="button" data-close aria-label="Tutup kelola folder">×</button>
+  </div>
+  <p class="helper">Folder mengelompokkan tugas berdasarkan jenis pekerjaan, misalnya IT, Simulasi, atau Manajemen Internal.</p>
+  <form id="folderForm">
+    <input type="hidden" id="folderId">
+    <div class="form">
+      <div class="field full"><label for="folderName">Nama folder *</label><input id="folderName" required placeholder="Contoh: Simulasi"></div>
+      <div class="field full"><label for="folderDescription">Keterangan (opsional)</label><input id="folderDescription" placeholder="Jenis pekerjaan di folder ini"></div>
+    </div>
+    <div class="actions">
+      <button type="submit" class="primary" id="saveFolderBtn">＋ Tambah folder</button>
+      <button type="button" id="cancelFolderEdit" class="hidden">Batal ubah</button>
+    </div>
+  </form>
+  <div id="folderList" style="margin-top:14px"></div>
+</dialog>
+
+<!-- DIALOG: CATATAN -->
+<dialog id="noteDialog" class="project-dialog" aria-labelledby="noteDialogTitle">
+  <div class="project-detail-head">
+    <h2 id="noteDialogTitle">Catatan Baru</h2>
+    <button type="button" data-close aria-label="Tutup formulir catatan">×</button>
+  </div>
+  <form id="noteForm">
+    <input type="hidden" id="noteId">
+    <div class="form">
+      <div class="field full"><label for="noteTitle">Judul catatan *</label><input id="noteTitle" required placeholder="Contoh: Hasil rapat proyek SO2 Scrubber"></div>
+      <div class="field"><label for="noteFolder">Folder (opsional)</label><select id="noteFolder"><option value="">Umum / tanpa folder</option></select></div>
+      <div class="field"><label for="noteProject">Proyek (opsional)</label><select id="noteProject"><option value="">Tanpa proyek</option></select></div>
+      <div class="field full"><label for="noteBody">Isi catatan *</label><textarea id="noteBody" required rows="6" placeholder="Tulis keputusan, kendala, atau tindak lanjut…"></textarea></div>
+    </div>
+    <div class="actions">
+      <button type="button" data-close>Batal</button>
+      <button type="submit" class="primary">Simpan catatan</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- DIALOG: PROYEK -->
+<dialog id="projectDialog" class="project-dialog" aria-labelledby="projectDialogTitle">
+  <div class="project-detail-head">
+    <h2 id="projectDialogTitle">Proyek Baru</h2>
+    <button type="button" data-close aria-label="Tutup formulir proyek">×</button>
+  </div>
+  <form id="projectForm">
+    <input type="hidden" id="projectId">
+    <div class="form">
+      <div class="field full"><label for="projectName">Nama proyek *</label><input id="projectName" required placeholder="Contoh: CFD SO2 Scrubber"></div>
+      <div class="field"><label for="projectFolder">Folder</label><select id="projectFolder"><option value="">Tanpa folder</option></select></div>
+      <div class="field"><label for="projectClient">Klien</label><input id="projectClient" placeholder="Nama perusahaan atau internal"></div>
+      <div class="field"><label for="projectOwner">Project Manager / PIC</label><input id="projectOwner" placeholder="Penanggung jawab proyek"></div>
+      <div class="field"><label for="projectStart">Tanggal mulai</label><input id="projectStart" type="date" min="1900-01-01" max="2200-12-31"></div>
+      <div class="field"><label for="projectDue">Target selesai</label><input id="projectDue" type="date" min="1900-01-01" max="2200-12-31"></div>
+    </div>
+    <details class="advanced-settings">
+      <summary>Detail tambahan · opsional</summary>
+      <div class="form">
+        <div class="field"><label for="projectPriority">Prioritas</label><select id="projectPriority"><option>Normal</option><option>Tinggi</option><option>Rendah</option></select></div>
+        <div class="field full"><label for="projectDescription">Lingkup pekerjaan</label><textarea id="projectDescription" placeholder="Lingkup kerja, hasil yang diharapkan, atau kendala…"></textarea></div>
+        <div class="field full">
+          <label for="projectMilestones">Milestone tambahan · satu per baris</label>
+          <textarea id="projectMilestones" placeholder="Kick-off&#10;Model selesai&#10;Tinjauan hasil&#10;Laporan akhir"></textarea>
+          <span class="helper">Tahap proyek (Persiapan → Berjalan → Selesai) mengikuti progres tugas, jadi tidak perlu dipilih manual.</span>
+        </div>
+      </div>
+    </details>
+    <p id="projectFormError" class="inline-error hidden" role="alert"></p>
+    <div class="actions">
+      <button type="button" data-close>Batal</button>
+      <button type="submit" class="primary">Simpan proyek</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- DIALOG: JADWAL -->
+<dialog id="ganttDialog" class="project-dialog" aria-labelledby="ganttDialogTitle">
+  <div class="project-detail-head">
+    <h2 id="ganttDialogTitle">Atur jadwal</h2>
+    <button type="button" data-close aria-label="Tutup atur jadwal">×</button>
+  </div>
+  <p id="ganttDialogContext" class="helper"></p>
+  <form id="ganttForm">
+    <div class="form">
+      <div class="field"><label for="ganttStart">Tanggal mulai</label><input id="ganttStart" type="date" min="1900-01-01" max="2200-12-31"></div>
+      <div class="field"><label for="ganttFinish">Tenggat</label><input id="ganttFinish" type="date" min="1900-01-01" max="2200-12-31"></div>
+      <div class="field full">
+        <label for="ganttPredecessors">Kegiatan yang harus selesai lebih dulu</label>
+        <div id="ganttPredecessors" class="gantt-predecessors"></div>
+        <span class="helper">Kegiatan terpilih harus selesai sebelum kegiatan ini dimulai (Finish-to-Start).</span>
+      </div>
+    </div>
+    <p class="helper">Durasi dihitung dalam hari kalender, termasuk tanggal mulai dan tenggat.</p>
+    <p id="ganttError" class="inline-error hidden" role="alert"></p>
+    <div class="actions">
+      <button type="button" data-close>Batal</button>
+      <button type="submit" class="primary">Simpan jadwal</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- DIALOG: LAMPIRAN -->
+<dialog id="attachmentDialog" class="project-dialog attachment-dialog" aria-labelledby="attachmentHeading">
+  <div class="project-detail-head">
+    <div>
+      <h2 id="attachmentHeading">Lampiran pekerjaan</h2>
+      <p id="attachmentContext" class="helper"></p>
+    </div>
+    <button type="button" data-close aria-label="Tutup lampiran">×</button>
+  </div>
+  <p class="guidance">Berkas disimpan di browser ini. Untuk memindahkannya ke perangkat lain, unduh cadangan dari halaman Tugas.</p>
+  <label for="attachmentPurpose">Tujuan penerbitan dokumen</label>
+  <select id="attachmentPurpose">
+    <option value="For Information">IFI · Untuk informasi</option>
+    <option value="For Review">IFR · Untuk ditinjau</option>
+    <option value="For Approval">IFA · Untuk disetujui</option>
+    <option value="For Construction">IFC · Untuk pelaksanaan</option>
+  </select>
+  <div class="attachment-add">
+    <label for="attachmentFiles">Unggah berkas · boleh lebih dari satu</label>
+    <input id="attachmentFiles" type="file" multiple>
+    <button type="button" id="uploadAttachments" class="blue">Unggah berkas</button>
+  </div>
+  <details class="attachment-add">
+    <summary>＋ Tambah tautan dokumen</summary>
+    <form id="attachmentLinkForm">
+      <label for="attachmentLinkName">Nama dokumen</label>
+      <input id="attachmentLinkName" required placeholder="Contoh: Gambar Rev. 01">
+      <label for="attachmentLinkUrl">Tautan lihat (https://…)</label>
+      <input id="attachmentLinkUrl" type="url" required placeholder="https://…">
+      <label for="attachmentDownloadUrl">Tautan unduh langsung · opsional</label>
+      <input id="attachmentDownloadUrl" type="url" placeholder="https://…">
+      <p class="helper">Tautan unduh mengikuti izin penyedia berkas. Bila kosong, tombol unduh membuka sumber dokumen.</p>
+      <button type="submit">Simpan tautan</button>
+    </form>
+  </details>
+  <p id="attachmentMessage" role="status" aria-live="polite" class="helper"></p>
+  <div id="attachmentList"></div>
+</dialog>
+
+<!-- DIALOG: PRATINJAU -->
+<dialog id="filePreviewDialog" class="project-dialog preview-dialog" aria-labelledby="filePreviewTitle">
+  <div class="project-detail-head">
+    <h2 id="filePreviewTitle">Pratinjau</h2>
+    <button type="button" data-close aria-label="Tutup pratinjau">×</button>
+  </div>
+  <p class="helper">Pratinjau tersedia untuk gambar, PDF, dan berkas teks. Untuk format lain, gunakan tombol unduh.</p>
+  <div id="filePreviewBody"></div>
+</dialog>
+
+<!-- DIALOG: LOGIN -->
+<dialog id="loginDialog" aria-labelledby="loginHeading">
+  <div class="login-modal-header">
+    <div class="brandline">
+      <div class="brandmark"><img src="./src/Logo1.webp" alt="Logo Infimech" class="brand-logo-img"></div>
+      <div>
+        <h1 id="loginHeading" style="margin:0;font-size:20px;letter-spacing:1.5px;">INFIMECH</h1>
+        <p style="margin:0;font-size:10px;color:#a4b4ca;letter-spacing:1px;">KENDALI PROYEK</p>
+      </div>
+    </div>
+    <div style="font-size:12px;color:#dae6ef;margin-top:6px;">Masuk untuk memakai data ERP</div>
   </div>
   <div class="login-modal-body">
-    <div id="loginError" class="hidden"></div>
+    <p class="helper" style="margin-top:0;">Workspace bisa dipakai tanpa masuk dengan data lokal. Masuk untuk memakai data ERP bersama tim.</p>
+    <div id="loginError" class="hidden" role="alert"></div>
     <form id="loginForm">
       <div class="field">
-        <label for="loginUsername">Username or Email</label>
-        <input type="text" id="loginUsername" placeholder="Enter username" required autocomplete="username">
+        <label for="loginUsername">Nama pengguna atau email</label>
+        <input type="text" id="loginUsername" placeholder="Masukkan nama pengguna" required autocomplete="username">
       </div>
       <div class="field">
-        <label for="loginPassword">Password</label>
-        <input type="password" id="loginPassword" placeholder="Enter password" required autocomplete="current-password">
+        <label for="loginPassword">Kata sandi</label>
+        <input type="password" id="loginPassword" placeholder="Masukkan kata sandi" required autocomplete="current-password">
       </div>
-      <button type="submit" id="loginSubmitBtn">Sign in to Workspace</button>
+      <button type="submit" id="loginSubmitBtn">Masuk</button>
     </form>
+    <button type="button" id="forgotPasswordBtn" class="link-button">Lupa kata sandi?</button>
+    <p id="forgotPasswordHelp" class="helper hidden">Kata sandi dikelola di Infimech ERP. Hubungi admin ERP untuk mengatur ulang kata sandi, lalu masuk kembali di sini.</p>
     <div style="margin-top:14px;text-align:center;font-size:11px;color:#667085;">
-      Using Infimech ERP account and credentials.
+      Gunakan akun Infimech ERP yang sama.
+    </div>
+    <div class="actions" style="justify-content:center;">
+      <button type="button" id="loginLaterBtn">Lanjut dengan data lokal</button>
     </div>
   </div>
 </dialog>
 
-<div class="undo-banner hidden" id="undoBanner" role="status"><span id="undoMessage"></span><button type="button" onclick="performUndo()">Undo</button><button type="button" class="dismiss" aria-label="Close notification" onclick="this.parentElement.classList.add('hidden');undoAction=null">×</button></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script type="module" src="./src/app.js"></script>
+<!-- DIALOG: BANTUAN -->
+<dialog id="helpDialog" class="project-dialog" aria-labelledby="helpTitle">
+  <div class="project-detail-head">
+    <h2 id="helpTitle">Bantuan singkat</h2>
+    <button type="button" data-close aria-label="Tutup bantuan">×</button>
+  </div>
+  <h3>Alur kerja yang disarankan</h3>
+  <ol class="help-list">
+    <li><strong>Buat proyek</strong> di halaman Proyek: isi nama, folder, PIC, dan target selesai.</li>
+    <li><strong>Buat tugas</strong> lewat tombol “＋ Tugas Baru”, lalu pilih proyek dan foldernya.</li>
+    <li><strong>Pecah pekerjaan</strong> menjadi sub-tugas di bagian “Sub-tugas dan rincian” pada formulir tugas.</li>
+    <li><strong>Atur jadwal</strong> di halaman Jadwal dengan tombol “Atur jadwal”.</li>
+    <li><strong>Lampirkan dokumen</strong> dari kartu tugas, lalu lihat rekapnya di halaman Dokumen.</li>
+    <li><strong>Tandai selesai</strong> dengan mengubah status tugas menjadi “Selesai”.</li>
+  </ol>
+  <h3>Arti singkatan</h3>
+  <dl class="glossary">
+    <dt>ERP</dt><dd>Sistem informasi perusahaan yang menyatukan data proyek, keuangan, dan dokumen.</dd>
+    <dt>EPC</dt><dd>Engineering, Procurement, Construction — tahapan proyek konstruksi.</dd>
+    <dt>PIC</dt><dd>Penanggung jawab pekerjaan.</dd>
+    <dt>IFI</dt><dd>For Information — dokumen untuk informasi saja.</dd>
+    <dt>IFR</dt><dd>For Review — dokumen untuk ditinjau.</dd>
+    <dt>IFA</dt><dd>For Approval — dokumen untuk disetujui.</dd>
+    <dt>IFC</dt><dd>For Construction — dokumen untuk pelaksanaan di lapangan.</dd>
+    <dt>WBS</dt><dd>Nomor urut pekerjaan dalam struktur proyek.</dd>
+  </dl>
+  <h3>Pintasan papan tombol</h3>
+  <p class="helper"><kbd>Alt</kbd> + <kbd>N</kbd> tugas baru · <kbd>Alt</kbd> + <kbd>F</kbd> cari tugas · <kbd>Esc</kbd> tutup dialog.</p>
+  <div class="actions"><button type="button" data-close>Tutup</button></div>
+</dialog>
+
+<div class="undo-banner hidden" id="undoBanner" role="status">
+  <span id="undoMessage"></span>
+  <button type="button" id="undoBtn">Urungkan</button>
+  <button type="button" class="dismiss" aria-label="Tutup pemberitahuan" id="undoDismiss">×</button>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="./src/main.js"></script>
 </body>
 </html>
