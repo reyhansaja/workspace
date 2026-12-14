@@ -16,7 +16,9 @@ const MAX_EDITOR_DEPTH = 3;
 
 let dueFilter = 'all';
 let editorNodes = [];
-const collapsed = new Set();
+// Grup folder/proyek tertutup sejak awal; kunci masuk ke sini saat dibuka user.
+const expanded = new Set();
+let filtering = false;
 
 export function initTasks() {
   $('taskSearch').addEventListener('input', renderTasks);
@@ -79,10 +81,13 @@ export function renderTasks() {
     active: state.tasks.filter((task) => task.status !== 'Done').length,
   });
 
+  // Saat mencari/memfilter, hasil dibuka otomatis agar tidak tersembunyi di grup tertutup.
+  filtering = !!query || status !== 'all' || dueFilter !== 'all';
+
   const groups = groupByFolder(visible);
   list.innerHTML = groups.length
     ? groups.map(folderMarkup).join('')
-    : emptyState(query || status !== 'all' || dueFilter !== 'all');
+    : emptyState(filtering);
 }
 
 export function renderDone() {
@@ -147,7 +152,7 @@ function groupByProject(tasks) {
 
 function folderMarkup(group) {
   const key = 'folder::' + group.id;
-  const isCollapsed = collapsed.has(key);
+  const isCollapsed = !expanded.has(key) && !filtering;
   const projects = groupByProject(group.tasks);
 
   return `<section class="progress-folder" id="folder-${esc(group.id)}">
@@ -160,7 +165,7 @@ function folderMarkup(group) {
 
 function projectMarkup(folderKey, name, tasks) {
   const key = folderKey + '::project::' + name;
-  const isCollapsed = collapsed.has(key);
+  const isCollapsed = !expanded.has(key) && !filtering;
 
   return `<div class="progress-project">
     ${groupHead(key, 'progress-project', esc(name), t('tasks.count', { n: tasks.length }), isCollapsed)}
@@ -246,8 +251,8 @@ function onListClick(event) {
   const toggle = event.target.closest('[data-toggle]');
   if (toggle) {
     const key = toggle.dataset.toggle;
-    if (collapsed.has(key)) collapsed.delete(key);
-    else collapsed.add(key);
+    if (expanded.has(key)) expanded.delete(key);
+    else expanded.add(key);
     renderTasks();
     return;
   }
