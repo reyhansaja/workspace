@@ -1,16 +1,17 @@
 // Kerangka tampilan: navigasi antar halaman, notifikasi, urungkan, dan dialog.
 
 import { $, $$ } from '../core/dom.js';
+import { t } from '../core/i18n.js';
 import { state } from '../core/store.js';
 
-const TITLES = {
-  dashboardView: 'Dashboard',
-  ganttView: 'Jadwal',
-  projectsView: 'Proyek',
-  tasksView: 'Tugas',
-  registerView: 'Dokumen',
-  notesView: 'Catatan',
-  doneView: 'Selesai',
+const VIEW_KEYS = {
+  dashboardView: 'nav.dashboard',
+  ganttView: 'nav.schedule',
+  projectsView: 'nav.projects',
+  tasksView: 'nav.tasks',
+  registerView: 'nav.documents',
+  notesView: 'nav.notes',
+  doneView: 'nav.done',
 };
 
 const renderers = new Map();
@@ -20,7 +21,7 @@ export const registerView = (id, render) => renderers.set(id, render);
 export const activeView = () => $$('.view').find((view) => view.classList.contains('active'))?.id || 'dashboardView';
 
 export function showView(id) {
-  if (!TITLES[id]) return;
+  if (!VIEW_KEYS[id]) return;
   if (!$(id)?.classList.contains('active')) window.scrollTo(0, 0);
 
   $$('.view').forEach((view) => view.classList.toggle('active', view.id === id));
@@ -32,14 +33,14 @@ export function showView(id) {
   });
 
   const name = $('pageName');
-  if (name) name.textContent = TITLES[id];
+  if (name) name.textContent = t(VIEW_KEYS[id]);
 
   setMenu(false);
   renderers.get(id)?.();
   $$(`.navbtn[data-view="${id}"]`).forEach((button) => button.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
 }
 
-/** Render ulang halaman aktif setelah data berubah. */
+/** Render ulang halaman aktif setelah data atau bahasa berubah. */
 export function refresh() {
   renderers.get(activeView())?.();
   updateCounts();
@@ -47,9 +48,8 @@ export function refresh() {
 
 export function updateCounts() {
   const open = state.tasks.filter((task) => task.status !== 'Done').length;
-  const done = state.tasks.length - open;
   setText('navTaskCount', open);
-  setText('navDoneCount', done);
+  setText('navDoneCount', state.tasks.length - open);
   setText('navNotesCount', state.notes.length);
 }
 
@@ -80,9 +80,8 @@ let undoTimer;
 
 export function offerUndo(message, action) {
   undoAction = action;
-  const banner = $('undoBanner');
   setText('undoMessage', message);
-  if (banner) banner.classList.remove('hidden');
+  $('undoBanner')?.classList.remove('hidden');
   clearTimeout(undoTimer);
   undoTimer = setTimeout(hideUndo, 8000);
 }
@@ -97,7 +96,7 @@ export function runUndo() {
   hideUndo();
   if (!action) return;
   action();
-  toast('Perubahan dibatalkan');
+  toast(t('undo.done'));
 }
 
 export function openDialog(id) {

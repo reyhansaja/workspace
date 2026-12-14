@@ -1,6 +1,7 @@
 // Lampiran dokumen: unggah berkas (IndexedDB), tautan, pratinjau, dan cadangan.
 
 import { $, esc, uid } from '../core/dom.js';
+import { t } from '../core/i18n.js';
 import { DOC_PURPOSES, purposeLabel, stamp } from '../core/format.js';
 import { findTask, save, state } from '../core/store.js';
 import { findNode, normalizeTask } from '../core/model.js';
@@ -16,7 +17,7 @@ export function openAttachments(taskId, nodeId = '') {
   const node = resolveTarget();
   if (!node) return;
 
-  $('attachmentContext').textContent = (target.nodeId ? 'Sub-tugas: ' : 'Tugas: ') + (node.title || 'Tanpa nama');
+  $('attachmentContext').textContent = t(target.nodeId ? 'att.contextNode' : 'att.contextTask', { name: node.title || t('common.untitled') });
   $('attachmentFiles').value = '';
   $('attachmentLinkForm').reset();
   $('attachmentMessage').textContent = '';
@@ -57,22 +58,22 @@ export function renderAttachments() {
       return `<article class="attachment-item">
         <div class="grow">
           <strong>${esc(file.name)}</strong>
-          <div class="attachment-info">${file.kind === 'link' ? 'Tautan eksternal' : formatFileSize(file.size)} · ${esc(file.createdAt || '')}</div>
-          <select aria-label="Tujuan penerbitan ${esc(file.name)}" data-purpose="${esc(file.id)}">
-            ${DOC_PURPOSES.map((purpose) => `<option value="${purpose}" ${purpose === file.purpose ? 'selected' : ''}>${purposeLabel(purpose)}</option>`).join('')}
+          <div class="attachment-info">${esc(file.kind === 'link' ? t('att.external') : formatFileSize(file.size))} · ${esc(file.createdAt || '')}</div>
+          <select aria-label="${esc(t('att.purposeAria', { name: file.name }))}" data-purpose="${esc(file.id)}">
+            ${DOC_PURPOSES.map((purpose) => `<option value="${purpose}" ${purpose === file.purpose ? 'selected' : ''}>${esc(purposeLabel(purpose))}</option>`).join('')}
           </select>
         </div>
         <div class="actions">
           ${file.kind === 'link'
             ? (viewURL
-              ? `<a href="${esc(viewURL)}" target="_blank" rel="noopener noreferrer">Lihat</a><a href="${esc(downloadURL)}" target="_blank" rel="noopener noreferrer" download="${esc(file.name)}" title="Unduh mengikuti izin penyedia berkas">Unduh</a>`
-              : '<span class="inline-error">Tautan tidak valid</span>')
-            : `<button type="button" data-file-action="view" data-file-id="${esc(file.id)}">Lihat</button><button type="button" data-file-action="download" data-file-id="${esc(file.id)}">Unduh</button>`}
-          <button type="button" data-file-action="remove" data-file-id="${esc(file.id)}" aria-label="Hapus lampiran ${esc(file.name)}">Hapus</button>
+              ? `<a href="${esc(viewURL)}" target="_blank" rel="noopener noreferrer">${esc(t('att.view'))}</a><a href="${esc(downloadURL)}" target="_blank" rel="noopener noreferrer" download="${esc(file.name)}" title="${esc(t('att.downloadTitle'))}">${esc(t('att.download'))}</a>`
+              : `<span class="inline-error">${esc(t('att.invalidLink'))}</span>`)
+            : `<button type="button" data-file-action="view" data-file-id="${esc(file.id)}">${esc(t('att.view'))}</button><button type="button" data-file-action="download" data-file-id="${esc(file.id)}">${esc(t('att.download'))}</button>`}
+          <button type="button" data-file-action="remove" data-file-id="${esc(file.id)}" aria-label="${esc(t('att.removeAria', { name: file.name }))}">${esc(t('common.delete'))}</button>
         </div>
       </article>`;
     }).join('')
-    : '<div class="empty">Belum ada lampiran. Unggah berkas atau tambahkan tautan dokumen.</div>';
+    : `<div class="empty">${esc(t('att.empty'))}</div>`;
 }
 
 const safeURL = (value) => {
@@ -90,7 +91,7 @@ function attachmentDB() {
   if (!dbPromise) {
     dbPromise = new Promise((resolve, reject) => {
       if (!window.indexedDB) {
-        reject(new Error('Penyimpanan berkas tidak tersedia di browser ini. Gunakan tautan dokumen.'));
+        reject(new Error(t('att.storage.unavailable')));
         return;
       }
       const request = indexedDB.open('InfimechDocumentFiles', 1);
@@ -111,15 +112,15 @@ async function fileStore(mode, action) {
     const tx = db.transaction('files', mode);
     const request = action(tx.objectStore('files'));
     tx.oncomplete = () => resolve(request?.result);
-    tx.onerror = () => reject(tx.error || new Error('Berkas gagal disimpan'));
-    tx.onabort = () => reject(tx.error || new Error('Penyimpanan berkas dibatalkan'));
+    tx.onerror = () => reject(tx.error || new Error(t('att.saveFail')));
+    tx.onabort = () => reject(tx.error || new Error(t('att.txAbort')));
   });
 }
 
 const readFileBytes = (file) => new Promise((resolve, reject) => {
   const reader = new FileReader();
   reader.onload = () => resolve(reader.result);
-  reader.onerror = () => reject(new Error('Berkas tidak dapat dibaca'));
+  reader.onerror = () => reject(new Error(t('att.readFail')));
   reader.readAsArrayBuffer(file);
 });
 
@@ -138,7 +139,7 @@ async function uploadFiles() {
   const node = resolveTarget();
   const files = [...$('attachmentFiles').files];
   if (!node || !files.length) {
-    attachmentMessage('Pilih berkas terlebih dahulu.', true);
+    attachmentMessage(t('att.selectFirst'), true);
     return;
   }
 
@@ -150,7 +151,7 @@ async function uploadFiles() {
 
   try {
     for (const file of files) {
-      attachmentMessage('Mengunggah ' + file.name + '…');
+      attachmentMessage(t('att.uploading', { name: file.name }));
       const id = 'doc-' + uid();
       const bytes = await readFileBytes(file);
       await fileStore('readwrite', (store) => store.put({ id, bytes, type: file.type, name: file.name }));
@@ -159,9 +160,9 @@ async function uploadFiles() {
       saved += 1;
     }
     $('attachmentFiles').value = '';
-    attachmentMessage(saved + ' berkas berhasil diunggah.');
+    attachmentMessage(t('att.uploaded', { n: saved }));
   } catch (error) {
-    attachmentMessage(saved + ' berkas tersimpan. ' + error.message, true);
+    attachmentMessage(t('att.partial', { n: saved, msg: error.message }), true);
   } finally {
     busy = false;
     button.disabled = false;
@@ -179,7 +180,7 @@ function addLink(event) {
   const downloadUrl = safeURL(rawDownload);
 
   if (!name || !url || (rawDownload && !downloadUrl)) {
-    attachmentMessage('Isi nama dan tautan HTTP/HTTPS yang valid.', true);
+    attachmentMessage(t('att.linkInvalid'), true);
     return;
   }
 
@@ -193,7 +194,7 @@ function addLink(event) {
     createdAt: stamp(),
   }]);
   $('attachmentLinkForm').reset();
-  attachmentMessage('Tautan ditambahkan.');
+  attachmentMessage(t('att.linkSaved'));
 }
 
 async function actOnAttachment(action, id) {
@@ -202,20 +203,20 @@ async function actOnAttachment(action, id) {
   if (!file) return;
 
   if (action === 'remove') {
-    if (!askConfirm('Hapus lampiran "' + file.name + '" dari pekerjaan ini?')) return;
+    if (!askConfirm(t('att.confirm.remove', { name: file.name }))) return;
     saveAttachments(node, node.attachments.filter((item) => item.id !== id));
-    attachmentMessage('Lampiran dihapus.');
+    attachmentMessage(t('att.removed'));
     return;
   }
 
   try {
     const stored = await fileStore('readonly', (store) => store.get(id));
-    if (!stored) throw new Error('Berkas tidak ditemukan di browser ini. Pulihkan cadangan atau unggah ulang.');
+    if (!stored) throw new Error(t('att.notFound'));
     const blob = new Blob([stored.bytes], { type: stored.type || 'application/octet-stream' });
 
     if (action === 'download') {
       triggerDownload(blob, file.name);
-      attachmentMessage('Unduhan dimulai.');
+      attachmentMessage(t('att.downloadStarted'));
       return;
     }
 
@@ -249,19 +250,19 @@ function showPreview(blob, file, stored) {
   } else if (type.startsWith('text/') || /\.(txt|csv|log|json)$/i.test(file.name)) {
     const pre = document.createElement('pre');
     const limited = stored.bytes.byteLength > 1048576;
-    pre.textContent = new TextDecoder().decode(stored.bytes.slice(0, 1048576)) + (limited ? '\n[Pratinjau dibatasi 1 MB; unduh untuk isi lengkap.]' : '');
+    pre.textContent = new TextDecoder().decode(stored.bytes.slice(0, 1048576)) + (limited ? t('att.preview.limit') : '');
     body.appendChild(pre);
   } else {
     const note = document.createElement('p');
     note.className = 'guidance';
-    note.textContent = 'Pratinjau tidak tersedia untuk format ini. Gunakan tombol unduh.';
+    note.textContent = t('att.preview.unsupported');
     body.appendChild(note);
   }
 
   const download = document.createElement('button');
   download.type = 'button';
   download.className = 'blue';
-  download.textContent = 'Unduh berkas';
+  download.textContent = t('att.preview.download');
   download.onclick = () => triggerDownload(blob, file.name);
   body.appendChild(download);
 
@@ -293,7 +294,7 @@ export async function buildBackup() {
   const fileData = [];
   for (const file of references) {
     const stored = await fileStore('readonly', (store) => store.get(file.id));
-    if (!stored) throw new Error('Berkas "' + file.name + '" tidak tersedia. Unggah ulang atau hapus rujukannya sebelum membuat cadangan.');
+    if (!stored) throw new Error(t('att.backup.missing', { name: file.name }));
     fileData.push({ id: stored.id, name: stored.name, type: stored.type, base64: bufferToBase64(stored.bytes) });
   }
 
@@ -312,30 +313,30 @@ export async function buildBackup() {
 /** Validasi berkas cadangan sebelum menyentuh data yang ada. */
 export function validateBackup(data) {
   const list = Array.isArray(data) ? data : data?.tasks;
-  if (!Array.isArray(list)) throw new Error('Cadangan harus berisi daftar tugas.');
+  if (!Array.isArray(list)) throw new Error(t('backup.err.tasks'));
 
   const ids = new Set();
   const checkNode = (node, depth = 0) => {
     if (!node || typeof node !== 'object' || Array.isArray(node) || typeof node.title !== 'string') {
-      throw new Error('Nama tugas atau sub-tugas pada cadangan tidak valid.');
+      throw new Error(t('backup.err.node'));
     }
-    if (depth > 20) throw new Error('Hierarki cadangan melebihi 20 tingkat.');
-    if (node.id != null && typeof node.id !== 'string') throw new Error('ID tugas harus berupa teks.');
+    if (depth > 20) throw new Error(t('backup.err.depth'));
+    if (node.id != null && typeof node.id !== 'string') throw new Error(t('backup.err.id'));
     if (node.id) {
-      if (ids.has(node.id)) throw new Error('Ada ID tugas ganda pada cadangan.');
+      if (ids.has(node.id)) throw new Error(t('backup.err.dupe'));
       ids.add(node.id);
     }
     ['project', 'pic', 'note', 'folderId', 'detail', 'start', 'due'].forEach((key) => {
-      if (node[key] != null && typeof node[key] !== 'string') throw new Error('Kolom ' + key + ' pada cadangan harus berupa teks.');
+      if (node[key] != null && typeof node[key] !== 'string') throw new Error(t('backup.err.text', { key }));
     });
     if (node.status != null && !['Open', 'In Progress', 'Review', 'Done'].includes(node.status)) {
-      throw new Error('Status tugas pada cadangan tidak dikenali.');
+      throw new Error(t('backup.err.status'));
     }
     if (node.attachments != null && (!Array.isArray(node.attachments) || node.attachments.some((file) => !file || typeof file.id !== 'string' || typeof file.name !== 'string' || !['file', 'link'].includes(file.kind)))) {
-      throw new Error('Lampiran pada cadangan tidak valid.');
+      throw new Error(t('backup.err.attachments'));
     }
     ['subs', 'children'].forEach((key) => {
-      if (node[key] != null && !Array.isArray(node[key])) throw new Error('Hierarki pada cadangan tidak valid.');
+      if (node[key] != null && !Array.isArray(node[key])) throw new Error(t('backup.err.hierarchy'));
       (node[key] || []).forEach((child) => checkNode(child, depth + 1));
     });
   };
@@ -343,7 +344,7 @@ export function validateBackup(data) {
   list.forEach((task) => checkNode(task));
   if (!Array.isArray(data)) {
     ['folders', 'notes', 'projects'].forEach((key) => {
-      if (data[key] != null && !Array.isArray(data[key])) throw new Error('Bagian ' + key + ' pada cadangan harus berupa daftar.');
+      if (data[key] != null && !Array.isArray(data[key])) throw new Error(t('backup.err.list', { key }));
     });
   }
   return Array.isArray(data) ? { tasks: data } : data;
@@ -356,12 +357,12 @@ export async function restoreFiles(data) {
 
   const records = data.fileData.map((file) => {
     if (typeof file.id !== 'string' || typeof file.base64 !== 'string' || !allowed.has(file.id)) {
-      throw new Error('Data berkas pada cadangan tidak valid.');
+      throw new Error(t('backup.err.file'));
     }
     const binary = atob(file.base64);
     const bytes = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
-    return { id: file.id, name: String(file.name || 'berkas'), type: String(file.type || ''), bytes: bytes.buffer };
+    return { id: file.id, name: String(file.name || 'file'), type: String(file.type || ''), bytes: bytes.buffer };
   });
 
   await fileStore('readwrite', (store) => {
@@ -391,7 +392,7 @@ export function initAttachments() {
     const node = resolveTarget();
     if (!node) return;
     saveAttachments(node, (node.attachments || []).map((file) => (file.id === select.dataset.purpose ? { ...file, purpose: select.value } : file)));
-    attachmentMessage('Tujuan penerbitan diperbarui.');
+    attachmentMessage(t('att.purposeUpdated'));
   });
 
   $('filePreviewDialog').addEventListener('close', () => {

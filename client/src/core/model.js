@@ -1,11 +1,13 @@
 // Model data murni: normalisasi, pohon sub-tugas, dan turunan proyek.
 // Semua fungsi menerima data sebagai argumen sehingga mudah diuji dan tidak
-// bergantung pada state global.
+// bergantung pada state global. Nilai status/tahap memakai kode stabil; teks
+// tampilannya diterjemahkan oleh i18n.
 
 import { uid } from './dom.js';
+import { t } from './i18n.js';
 import { STATUS_ORDER, localDate } from './format.js';
 
-export const PROJECT_STAGES = ['Persiapan', 'Berjalan', 'Selesai'];
+export const PROJECT_STAGES = ['prep', 'active', 'done'];
 
 export function normalizeNode(node = {}) {
   return {
@@ -34,6 +36,7 @@ export function normalizeTask(task = {}) {
     start: String(task.start || task.gantt_start || ''),
     due: String(task.due || task.gantt_finish || ''),
     status: STATUS_ORDER.includes(task.status) ? task.status : 'Open',
+    priority: ['normal', 'high', 'low'].includes(task.priority) ? task.priority : 'normal',
     note: String(task.note || ''),
     updated: String(task.updated || ''),
     predecessors: Array.isArray(task.predecessors) ? task.predecessors : [],
@@ -84,14 +87,13 @@ export function taskPct(task) {
 
 export const projectKey = (folderId, name) => JSON.stringify([String(folderId || ''), String(name || '').trim()]);
 
-export const stageForPct = (pct) => (pct >= 100 ? 'Selesai' : pct > 0 ? 'Berjalan' : 'Persiapan');
+export const stageForPct = (pct) => (pct >= 100 ? 'done' : pct > 0 ? 'active' : 'prep');
 
 export const taskDeadlines = (task) => [task.due, ...flatten(task.subs || []).map((node) => node.due)].filter(Boolean).sort();
 
 /**
  * Gabungkan proyek tersimpan dengan tugas. Tugas terhubung lewat projectId,
- * atau lewat nama+folder untuk data lama. Tidak lagi menuntut penulisan nama
- * yang sama persis.
+ * atau lewat nama+folder untuk data lama.
  */
 export function collectProjects(records = [], tasks = []) {
   const projects = (records || []).map((record) => {
@@ -99,6 +101,7 @@ export function collectProjects(records = [], tasks = []) {
       ...record,
       id: record.id != null ? String(record.id) : '',
       folderId: String(record.folderId || ''),
+      priority: ['normal', 'high', 'low'].includes(record.priority) ? record.priority : 'normal',
       milestones: Array.isArray(record.milestones) ? record.milestones : [],
       items: [],
       managed: true,
@@ -116,7 +119,7 @@ export function collectProjects(records = [], tasks = []) {
     let project = task.projectId ? byId.get(String(task.projectId)) : null;
     if (!project) project = byKey.get(projectKey(task.folderId, name));
     if (!project) {
-      project = { id: '', name: name || 'Tanpa proyek', folderId: String(task.folderId || ''), milestones: [], items: [], managed: false };
+      project = { id: '', name: name || t('common.noProject'), folderId: String(task.folderId || ''), milestones: [], items: [], managed: false };
       project.key = projectKey(project.folderId, project.name);
       byKey.set(project.key, project);
       projects.push(project);
@@ -126,7 +129,7 @@ export function collectProjects(records = [], tasks = []) {
 
   return projects
     .map(decorateProject)
-    .sort((a, b) => (a.deadline || '9999').localeCompare(b.deadline || '9999') || a.name.localeCompare(b.name, 'id'));
+    .sort((a, b) => (a.deadline || '9999').localeCompare(b.deadline || '9999') || a.name.localeCompare(b.name));
 }
 
 function decorateProject(project) {
@@ -137,10 +140,10 @@ function decorateProject(project) {
   const deadline = project.due || dates.at(-1) || '';
   const lateTasks = project.items.filter((task) => task.due && task.status !== 'Done' && task.due < localDate()).length;
 
-  let state = 'Belum mulai';
-  if (count && done === count) state = 'Selesai';
-  else if ((deadline && deadline < localDate()) || lateTasks) state = 'Terlambat';
-  else if (project.items.some((task) => task.status !== 'Open')) state = 'Berjalan';
+  let state = 'notStarted';
+  if (count && done === count) state = 'done';
+  else if ((deadline && deadline < localDate()) || lateTasks) state = 'overdue';
+  else if (project.items.some((task) => task.status !== 'Open')) state = 'active';
 
   return { ...project, count, done, pct, deadline, lateTasks, state, stage: stageForPct(pct) };
 }
@@ -148,16 +151,16 @@ function decorateProject(project) {
 /** Baris dokumen: setiap lampiran tugas/sub-tugas beserta lokasinya. */
 export function documentRows(tasks = [], folders = []) {
   const rows = [];
-  const folderName = (id) => folders.find((folder) => String(folder.id) === String(id))?.name || 'Tanpa folder';
+  const folderName = (id) => folders.find((folder) => String(folder.id) === String(id))?.name || t('common.noFolder');
 
   const walk = (task, node, trail) => {
-    const path = [...trail, { id: node.id, name: node.title || 'Tanpa nama' }];
+    const path = [...trail, { id: node.id, name: node.title || t('common.untitled') }];
     (node.attachments || []).forEach((file) => rows.push({
       taskId: task.id,
       nodeId: node === task ? '' : node.id,
       file,
       taskStatus: task.status,
-      project: task.project || 'Tanpa proyek',
+      project: task.project || t('common.noProject'),
       folder: folderName(task.folderId),
       path,
     }));

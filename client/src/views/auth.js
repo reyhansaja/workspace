@@ -1,6 +1,7 @@
 // Sesi ERP: login, logout, status pengguna, dan sinkronisasi manual.
 
 import { $ } from '../core/dom.js';
+import { t } from '../core/i18n.js';
 import { clearSession, login, session, setUnauthorizedHandler, verifySession } from '../core/api.js';
 import { closeDialog, openDialog, toast } from '../ui/shell.js';
 import { syncWorkspace } from '../core/sync.js';
@@ -27,9 +28,9 @@ export function openLogin() {
 
 export function updateUserUI() {
   const user = session.user;
-  $('sideUserName').textContent = user ? user.name || user.username : 'Tamu';
-  $('sideUserRole').textContent = user ? user.role || 'User' : 'Belum masuk';
-  $('sideDbStatus').textContent = user ? 'Terhubung ke database ERP' : 'Data tersimpan di browser ini';
+  $('sideUserName').textContent = user ? user.name || user.username : t('user.guest');
+  $('sideUserRole').textContent = user ? user.role || 'User' : t('user.roleNone');
+  $('sideDbStatus').textContent = user ? t('db.connected') : t('db.local');
   $('loginBtnTrigger').classList.toggle('hidden', !!user);
   $('logoutBtn').classList.toggle('hidden', !user);
 
@@ -49,28 +50,28 @@ async function onLogin(event) {
 
   error.classList.add('hidden');
   button.disabled = true;
-  button.textContent = 'Memeriksa…';
+  button.textContent = t('login.checking');
 
   try {
     await login(username, password);
     updateUserUI();
     closeDialog('loginDialog');
-    toast('Selamat datang, ' + (session.user?.name || username));
+    toast(t('login.welcome', { name: session.user?.name || username }));
     await syncWorkspace({ confirmReplace: state.demo });
   } catch (failure) {
     error.textContent = failure.message;
     error.classList.remove('hidden');
   } finally {
     button.disabled = false;
-    button.textContent = 'Masuk';
+    button.textContent = t('login.submit');
   }
 }
 
 function onLogout() {
-  if (!window.confirm('Keluar dari workspace? Data di browser ini tetap tersimpan.')) return;
+  if (!window.confirm(t('login.confirmOut'))) return;
   clearSession();
   updateUserUI();
-  toast('Anda telah keluar');
+  toast(t('login.out'));
   openLogin();
 }
 
@@ -82,7 +83,7 @@ async function onSync() {
   try {
     await syncWorkspace();
   } catch (error) {
-    toast('Sinkronisasi gagal: ' + error.message);
+    toast(t('login.syncFail', { msg: error.message }));
   }
 }
 

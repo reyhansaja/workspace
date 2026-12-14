@@ -1,7 +1,8 @@
 // State aplikasi + penyimpanan browser. Satu tempat menulis, satu tempat memberi kabar.
 
-import { normalizeTask, projectKey } from './model.js';
+import { normalizeTask } from './model.js';
 import { stamp } from './format.js';
+import { t } from './i18n.js';
 
 const KEYS = {
   tasks: 'imxSimpleTasks',
@@ -11,10 +12,10 @@ const KEYS = {
   mode: 'imxRegisterMode',
 };
 
-export const DEFAULT_FOLDERS = [
-  { id: 'folder-it', name: 'IT', description: 'Pekerjaan IT dan pengembangan sistem' },
-  { id: 'folder-simulasi', name: 'Simulasi', description: 'Pekerjaan CFD, FEA, dan simulasi teknik' },
-  { id: 'folder-internal', name: 'Manajemen Internal', description: 'Pekerjaan internal dan manajemen perusahaan' },
+export const defaultFolders = () => [
+  { id: 'folder-it', name: t('seed.folder.it'), description: t('seed.folder.itDesc') },
+  { id: 'folder-simulasi', name: t('seed.folder.simulation'), description: t('seed.folder.simulationDesc') },
+  { id: 'folder-internal', name: t('seed.folder.internal'), description: t('seed.folder.internalDesc') },
 ];
 
 export const state = {
@@ -43,7 +44,7 @@ function write(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch (error) {
-    console.warn('Penyimpanan browser tidak cukup untuk menyimpan data.', error);
+    console.warn('Browser storage is full; data was not saved.', error);
   }
 }
 
@@ -51,7 +52,7 @@ export function load() {
   const storedTasks = read(KEYS.tasks, null);
   state.demo = !Array.isArray(storedTasks);
   state.tasks = (Array.isArray(storedTasks) ? storedTasks : demoTasks()).map(normalizeTask);
-  state.folders = read(KEYS.folders, DEFAULT_FOLDERS);
+  state.folders = read(KEYS.folders, defaultFolders());
   state.notes = read(KEYS.notes, []);
   state.projects = read(KEYS.projects, []);
   state.registerMode = localStorage.getItem(KEYS.mode) === 'cards' ? 'cards' : 'list';
@@ -82,8 +83,6 @@ export const findTask = (id) => state.tasks.find((task) => String(task.id) === S
 
 export const findFolder = (id) => state.folders.find((folder) => String(folder.id) === String(id)) || null;
 
-export const findProjectRecord = (id) => state.projects.find((project) => String(project.id) === String(id)) || null;
-
 export function removeTask(id) {
   const index = state.tasks.findIndex((task) => String(task.id) === String(id));
   if (index < 0) return null;
@@ -96,42 +95,36 @@ export function restoreTask(task, index) {
   state.tasks.splice(Math.min(index, state.tasks.length), 0, task);
 }
 
-/** Proyek tersimpan untuk nama+folder tertentu (dipakai saat menyimpan tugas). */
-export function upsertProjectFor(name, folderId) {
-  const key = projectKey(folderId, name);
-  return state.projects.find((project) => projectKey(project.folderId, project.name) === key) || null;
-}
-
 function demoTasks() {
   return [
     {
       id: 'demo-1',
-      title: 'Tinjau hasil simulasi CFD',
+      title: t('seed.task1'),
       project: 'SO2 Scrubber',
       folderId: 'folder-simulasi',
       pic: 'Engineer A',
       start: '2026-10-08',
       due: '2026-10-15',
       status: 'In Progress',
-      note: 'Periksa konvergensi sebelum laporan final.',
+      note: t('seed.task1Note'),
       updated: stamp(),
       subs: [
-        { id: 'demo-1-a', title: 'Periksa residual solver', detail: 'Pastikan residual memenuhi kriteria.', pic: 'Engineer C', due: '2026-10-13', done: true },
-        { id: 'demo-1-b', title: 'Validasi pressure drop', detail: 'Bandingkan dengan basis desain.', pic: 'Engineer A', due: '2026-10-14', done: false },
+        { id: 'demo-1-a', title: t('seed.task1Sub1'), detail: t('seed.task1Sub1Detail'), pic: 'Engineer C', due: '2026-10-13', done: true },
+        { id: 'demo-1-b', title: t('seed.task1Sub2'), detail: t('seed.task1Sub2Detail'), pic: 'Engineer A', due: '2026-10-14', done: false },
       ],
     },
     {
       id: 'demo-2',
-      title: 'Revisi laporan FEA',
-      project: 'Tangki 190D-19',
+      title: t('seed.task2'),
+      project: 'Tank 190D-19',
       folderId: 'folder-simulasi',
       pic: 'Engineer B',
       start: '2026-10-09',
       due: '2026-10-14',
       status: 'Review',
-      note: 'Draf siap diperiksa.',
+      note: t('seed.task2Note'),
       updated: stamp(),
-      subs: [{ id: 'demo-2-a', title: 'Perbarui tabel hasil', detail: '', pic: 'Engineer B', due: '2026-10-14', done: true }],
+      subs: [{ id: 'demo-2-a', title: t('seed.task2Sub1'), detail: '', pic: 'Engineer B', due: '2026-10-14', done: true }],
     },
   ];
 }

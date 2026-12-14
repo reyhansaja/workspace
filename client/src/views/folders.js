@@ -1,6 +1,7 @@
 // Folder kerja: dikelola dari satu dialog di halaman Tugas.
 
 import { $, esc, uid } from '../core/dom.js';
+import { t } from '../core/i18n.js';
 import { findFolder, save, state } from '../core/store.js';
 import { askConfirm, openDialog, toast } from '../ui/shell.js';
 import { apiRequest, bestEffort, session } from '../core/api.js';
@@ -24,21 +25,21 @@ function renderFolderList() {
       return `<div class="folderitem">
         <div class="grow">
           <div class="foldername">${esc(folder.name)}</div>
-          <div class="meta">${esc(folder.description || 'Tanpa keterangan')} · ${count} tugas</div>
+          <div class="meta">${esc(folder.description || t('folder.noDescription'))} · ${esc(t('folder.taskCount', { n: count }))}</div>
         </div>
         <div class="actions" style="margin-top:0">
-          <button type="button" class="small" data-edit-folder="${esc(folder.id)}">Edit</button>
-          <button type="button" class="small" data-delete-folder="${esc(folder.id)}">Hapus</button>
+          <button type="button" class="small" data-edit-folder="${esc(folder.id)}">${esc(t('common.edit'))}</button>
+          <button type="button" class="small" data-delete-folder="${esc(folder.id)}">${esc(t('common.delete'))}</button>
         </div>
       </div>`;
     }).join('')
-    : '<div class="empty">Belum ada folder. Tambahkan folder pertama di formulir di atas.</div>';
+    : `<div class="empty">${esc(t('folder.empty'))}</div>`;
 }
 
 function resetForm() {
   $('folderForm').reset();
   $('folderId').value = '';
-  $('saveFolderBtn').textContent = '＋ Tambah folder';
+  $('saveFolderBtn').textContent = t('folder.add');
   $('cancelFolderEdit').classList.add('hidden');
 }
 
@@ -50,7 +51,7 @@ function onListClick(event) {
     $('folderId').value = folder.id;
     $('folderName').value = folder.name;
     $('folderDescription').value = folder.description || '';
-    $('saveFolderBtn').textContent = 'Simpan perubahan';
+    $('saveFolderBtn').textContent = t('folder.save');
     $('cancelFolderEdit').classList.remove('hidden');
     $('folderName').focus();
     return;
@@ -69,7 +70,7 @@ function saveFolder(event) {
   if (!name) return;
 
   if (state.folders.some((folder) => folder.name.toLowerCase() === name.toLowerCase() && folder.id !== id)) {
-    toast('Nama folder sudah dipakai. Pilih nama lain.');
+    toast(t('folder.exists'));
     return;
   }
 
@@ -79,7 +80,7 @@ function saveFolder(event) {
   save();
   resetForm();
   renderFolderList();
-  toast(id ? 'Folder diperbarui' : 'Folder ditambahkan');
+  toast(t(id ? 'folder.updated' : 'folder.added'));
 
   if (session.token) {
     bestEffort(id
@@ -91,7 +92,7 @@ function saveFolder(event) {
 function deleteFolder(id) {
   const folder = findFolder(id);
   if (!folder) return;
-  if (!askConfirm('Hapus folder "' + folder.name + '"? Tugas di dalamnya tidak dihapus, tetapi menjadi tanpa folder.')) return;
+  if (!askConfirm(t('folder.confirm.delete', { name: folder.name }))) return;
 
   state.tasks.forEach((task) => {
     if (String(task.folderId) === String(id)) task.folderId = '';
@@ -103,7 +104,7 @@ function deleteFolder(id) {
 
   save();
   renderFolderList();
-  toast('Folder dihapus');
+  toast(t('folder.deleted'));
 
   if (session.token) bestEffort(apiRequest('/workspace/folders/' + id, 'DELETE'));
 }

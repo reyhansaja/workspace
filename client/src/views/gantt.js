@@ -1,7 +1,8 @@
 // Halaman Jadwal (Gantt): baris pekerjaan + linimasa SVG sederhana.
 
 import { $, esc } from '../core/dom.js';
-import { dateNumber, formatDate, localDate } from '../core/format.js';
+import { t } from '../core/i18n.js';
+import { dateNumber, formatDate, localDate, stamp } from '../core/format.js';
 import { findTask, save, state } from '../core/store.js';
 import { collectProjects, countDone, countNodes, taskPct } from '../core/model.js';
 import { closeDialog, openDialog, toast } from '../ui/shell.js';
@@ -37,7 +38,7 @@ export function renderGantt() {
   const rows = buildRows();
   const canvas = $('ganttCanvas');
   if (!rows.length) {
-    canvas.innerHTML = '<div class="empty">Belum ada pekerjaan untuk ditampilkan. Tambahkan tugas dari halaman Tugas.</div>';
+    canvas.innerHTML = `<div class="empty">${esc(t('gantt.empty'))}</div>`;
     $('ganttSummary').textContent = '';
     $('ganttWarnings').textContent = '';
     return;
@@ -66,14 +67,14 @@ export function renderGantt() {
 
   const names = visible.map((row) => `<div class="gantt-name-row ${row.kind === 'project' ? 'gantt-project-row' : ''}" style="padding-left:${Math.min(row.depth, 10) * 14 + 6}px">
     ${row.childKeys.length
-      ? `<button type="button" class="gantt-toggle" data-gantt-toggle="${esc(row.key)}" aria-expanded="${!collapsed.has(row.key)}" aria-label="Buka atau tutup ${esc(row.title)}">${collapsed.has(row.key) ? '▶' : '▼'}</button>`
+      ? `<button type="button" class="gantt-toggle" data-gantt-toggle="${esc(row.key)}" aria-expanded="${!collapsed.has(row.key)}" aria-label="${esc(t('gantt.toggleAria', { title: row.title }))}">${collapsed.has(row.key) ? '▶' : '▼'}</button>`
       : '<span style="width:24px;flex:none"></span>'}
-    <button type="button" class="gantt-name-button ${row.childKeys.length ? 'parent' : ''}" data-gantt-edit="${esc(row.key)}" title="${esc(row.title)}">${row.kind === 'project' ? 'Proyek · ' : row.wbs + ' '}${esc(row.title)}</button>
-    <span class="gantt-duration">${duration(row)}</span>
-    <button type="button" class="small gantt-edit-btn" data-gantt-edit="${esc(row.key)}">Atur</button>
+    <button type="button" class="gantt-name-button ${row.childKeys.length ? 'parent' : ''}" data-gantt-edit="${esc(row.key)}" title="${esc(row.title)}">${row.kind === 'project' ? esc(t('gantt.projectPrefix')) : row.wbs + ' '}${esc(row.title)}</button>
+    <span class="gantt-duration">${esc(duration(row))}</span>
+    <button type="button" class="small gantt-edit-btn" data-gantt-edit="${esc(row.key)}">${esc(t('gantt.set'))}</button>
   </div>`).join('');
 
-  let svg = `<svg class="gantt-chart" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Linimasa proyek">
+  let svg = `<svg class="gantt-chart" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(t('gantt.title'))}">
     <rect width="${width}" height="64" fill="#f7faff"/>`;
 
   for (let day = first; day <= last; day += step) {
@@ -89,7 +90,7 @@ export function renderGantt() {
       if (Number.isFinite(row.rangeStart) && Number.isFinite(row.rangeFinish)) {
         const left = x(row.rangeStart);
         const barWidth = Math.max(px, (row.rangeFinish - row.rangeStart + 1) * px);
-        svg += `<g class="gantt-bar" tabindex="0" role="button" data-gantt-edit="${esc(row.key)}" aria-label="Ringkasan ${esc(row.title)}">
+        svg += `<g class="gantt-bar" tabindex="0" role="button" data-gantt-edit="${esc(row.key)}" aria-label="${esc(t('gantt.summaryAria', { title: row.title }))}">
           <rect x="${left}" y="${y + 15}" width="${barWidth}" height="8" rx="3" fill="#c3ccd8"/>
           <rect x="${left}" y="${y + 15}" width="${(barWidth * row.pct) / 100}" height="8" rx="3" fill="#74879e"/>
           <title>${esc(row.title)} · ${row.pct}%</title>
@@ -101,36 +102,36 @@ export function renderGantt() {
     if (Number.isFinite(row.rangeStart) && Number.isFinite(row.rangeFinish)) {
       const left = x(row.rangeStart);
       const barWidth = Math.max(px, (row.rangeFinish - row.rangeStart + 1) * px);
-      svg += `<g class="gantt-bar" tabindex="0" role="button" data-gantt-edit="${esc(row.key)}" aria-label="${esc(row.title)}, ${esc(row.startText)} sampai ${esc(row.finishText)}">
+      svg += `<g class="gantt-bar" tabindex="0" role="button" data-gantt-edit="${esc(row.key)}" aria-label="${esc(t('gantt.barAria', { title: row.title, from: formatDate(row.startText), to: formatDate(row.finishText) }))}">
         <rect x="${left}" y="${y + 13}" width="${barWidth}" height="18" rx="5" fill="#3487ec" opacity="0.3"/>
         <rect x="${left}" y="${y + 13}" width="${Math.max(4, (barWidth * row.pct) / 100)}" height="18" rx="5" fill="#1b52a4"/>
         <text x="${left + 6}" y="${y + 26}" font-size="10" fill="#0b2b55">${row.pct}%</text>
         <title>${esc(row.title)} · ${esc(formatDate(row.startText))} – ${esc(formatDate(row.finishText))}</title>
       </g>`;
     } else if (Number.isFinite(row.rangeStart)) {
-      svg += `<g class="gantt-bar" tabindex="0" role="button" data-gantt-edit="${esc(row.key)}" aria-label="Mulai ${esc(row.title)} ${esc(formatDate(row.startText))}">
+      svg += `<g class="gantt-bar" tabindex="0" role="button" data-gantt-edit="${esc(row.key)}" aria-label="${esc(t('gantt.startAria', { title: row.title, date: formatDate(row.startText) }))}">
         <circle cx="${x(row.rangeStart) + px / 2}" cy="${y + 22}" r="6" fill="#2563eb"/>
-        <title>Mulai · ${esc(formatDate(row.startText))}</title>
+        <title>${esc(formatDate(row.startText))}</title>
       </g>`;
     } else if (Number.isFinite(row.rangeFinish)) {
-      svg += `<g class="gantt-bar" tabindex="0" role="button" data-gantt-edit="${esc(row.key)}" aria-label="Tenggat ${esc(row.title)} ${esc(formatDate(row.finishText))}">
+      svg += `<g class="gantt-bar" tabindex="0" role="button" data-gantt-edit="${esc(row.key)}" aria-label="${esc(t('gantt.finishAria', { title: row.title, date: formatDate(row.finishText) }))}">
         <path d="M${x(row.rangeFinish) + px / 2} ${y + 14}l8 8 -8 8 -8 -8Z" fill="#173e81" stroke="#ffffff"/>
-        <title>Tenggat · ${esc(formatDate(row.finishText))}</title>
+        <title>${esc(formatDate(row.finishText))}</title>
       </g>`;
     } else {
-      svg += `<text x="12" y="${y + 26}" font-size="11" fill="#9aa7b9">Belum dijadwalkan</text>`;
+      svg += `<text x="12" y="${y + 26}" font-size="11" fill="#9aa7b9">${esc(t('gantt.unscheduled'))}</text>`;
     }
   });
 
   if (today >= first && today <= last) {
     svg += `<line x1="${x(today)}" y1="0" x2="${x(today)}" y2="${height}" stroke="#c16aaa" stroke-width="1.5" stroke-dasharray="5 4"/>
-      <text x="${x(today) + 4}" y="61" fill="#a34d8b" font-size="9">Hari ini</text>`;
+      <text x="${x(today) + 4}" y="61" fill="#a34d8b" font-size="9">${esc(t('gantt.today'))}</text>`;
   }
   svg += '</svg>';
 
   canvas.innerHTML = `<div class="gantt-grid">
     <div class="gantt-left">
-      <div class="gantt-table-head"><span>Pekerjaan / WBS</span><span>Durasi</span></div>
+      <div class="gantt-table-head"><span>${esc(t('gantt.workHead'))}</span><span>${esc(t('gantt.durationHead'))}</span></div>
       ${names}
     </div>
     <div>${svg}</div>
@@ -142,18 +143,21 @@ export function renderGantt() {
   const projects = new Set(rows.filter((row) => row.kind === 'project').map((row) => row.key)).size;
   const activities = rows.filter((row) => row.kind !== 'project').length;
   $('ganttSummary').textContent = points.length
-    ? `Rentang ${formatDate(ganttDateISO(first + 4))} – ${formatDate(ganttDateISO(last - 5))} · ${activities} kegiatan · ${projects} proyek`
-    : 'Belum ada tanggal. Klik “Atur” pada baris pekerjaan untuk mengisi tanggal mulai dan tenggat.';
+    ? t('gantt.summary', { from: formatDate(isoDay(first + 4)), to: formatDate(isoDay(last - 5)), activities, projects })
+    : t('gantt.summaryEmpty');
 
   $('ganttWarnings').textContent = warnings(rows);
 }
 
-const ganttDate = (day) => new Date(day * 86400000).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const ganttDate = (day) => new Date(day * 86400000).toLocaleDateString(
+  document.documentElement.lang === 'id' ? 'id-ID' : 'en-US',
+  { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' },
+);
 
-const ganttDateISO = (day) => new Date(day * 86400000).toISOString().slice(0, 10);
+const isoDay = (day) => new Date(day * 86400000).toISOString().slice(0, 10);
 
 const duration = (row) => (Number.isFinite(row.rangeStart) && Number.isFinite(row.rangeFinish)
-  ? Math.max(0, row.rangeFinish - row.rangeStart + 1) + ' hari'
+  ? t('gantt.days', { n: Math.max(0, row.rangeFinish - row.rangeStart + 1) })
   : '—');
 
 function warnings(rows) {
@@ -162,13 +166,13 @@ function warnings(rows) {
 
   rows.forEach((row) => {
     if (Number.isFinite(row.start) && Number.isFinite(row.finish) && row.start > row.finish) {
-      messages.push(row.title + ': tenggat sebelum tanggal mulai.');
+      messages.push(t('gantt.warn.order', { title: row.title }));
     }
     (row.node?.predecessors || []).forEach((key) => {
       const predecessor = map.get(key);
       if (!predecessor) return;
       if (Number.isFinite(predecessor.rangeFinish) && Number.isFinite(row.rangeStart) && row.rangeStart <= predecessor.rangeFinish) {
-        messages.push(row.title + ': dimulai sebelum "' + predecessor.title + '" selesai.');
+        messages.push(t('gantt.warn.pred', { title: row.title, pred: predecessor.title }));
       }
     });
   });
@@ -181,7 +185,7 @@ function syncProjectOptions() {
   const current = select.value || 'all';
   const projects = collectProjects(state.projects, state.tasks);
 
-  select.innerHTML = '<option value="all">Semua proyek</option>'
+  select.innerHTML = `<option value="all">${esc(t('gantt.allProjects'))}</option>`
     + projects.map((project) => `<option value="${esc(project.key)}">${esc(project.name)}</option>`).join('');
   select.value = [...select.options].some((option) => option.value === current) ? current : 'all';
 }
@@ -239,7 +243,7 @@ function walkTask(task, node, depth, parent, wbs, rows) {
     kind: isTask ? 'task' : 'node',
     depth,
     wbs,
-    title: node.title || 'Tanpa nama',
+    title: node.title || t('common.untitled'),
     taskId: task.id,
     node,
     parentKey: parent ? parent.key : null,
@@ -288,7 +292,7 @@ function onCanvasKeydown(event) {
 function scrollToToday() {
   const viewport = $('ganttViewport');
   if (viewport.dataset.todayInRange !== 'true') {
-    toast('Tanggal hari ini berada di luar rentang jadwal.');
+    toast(t('gantt.todayOutside'));
     return;
   }
   viewport.scrollLeft = Math.max(0, Number(viewport.dataset.todayX) - 120);
@@ -326,7 +330,7 @@ function openScheduleEditor(key) {
   const candidates = rows.filter((item) => item.kind !== 'project' && !related(rows, key, item.key));
   $('ganttPredecessors').innerHTML = candidates.length
     ? candidates.map((item) => `<label><input type="checkbox" value="${esc(item.key)}" ${(row.node?.predecessors || []).includes(item.key) ? 'checked' : ''}>${esc(item.wbs)} ${esc(item.title)}</label>`).join('')
-    : '<span class="helper">Belum ada kegiatan lain yang bisa dipilih.</span>';
+    : `<span class="helper">${esc(t('gantt.dialog.noPred'))}</span>`;
 
   openDialog('ganttDialog');
 }
@@ -363,21 +367,14 @@ function saveSchedule(event) {
   const predecessors = [...new Set([...checked, ...(row.node?.predecessors || []).filter((key) => rows.some((item) => item.key === key))])];
 
   const error = $('ganttError');
-  if ((start && dateNumber(start) === null) || (finish && dateNumber(finish) === null)) {
-    error.textContent = 'Gunakan tanggal antara tahun 1900 dan 2200.';
+  const fail = (message) => {
+    error.textContent = message;
     error.classList.remove('hidden');
-    return;
-  }
-  if (start && finish && start > finish) {
-    error.textContent = 'Tenggat tidak boleh sebelum tanggal mulai.';
-    error.classList.remove('hidden');
-    return;
-  }
-  if (hasCycle(rows, row.key, predecessors)) {
-    error.textContent = 'Pilihan ini membuat ketergantungan berputar. Pilih kegiatan lain.';
-    error.classList.remove('hidden');
-    return;
-  }
+  };
+
+  if ((start && dateNumber(start) === null) || (finish && dateNumber(finish) === null)) return fail(t('gantt.err.date'));
+  if (start && finish && start > finish) return fail(t('gantt.err.order'));
+  if (hasCycle(rows, row.key, predecessors)) return fail(t('gantt.err.cycle'));
 
   error.classList.add('hidden');
 
@@ -387,7 +384,7 @@ function saveSchedule(event) {
 
   const task = findTask(row.taskId);
   if (task) {
-    task.updated = new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+    task.updated = stamp();
     if (row.node === task) {
       task.start = start;
       task.due = finish;
@@ -397,7 +394,7 @@ function saveSchedule(event) {
   save();
   closeDialog('ganttDialog');
   renderGantt();
-  toast('Jadwal disimpan');
+  toast(t('gantt.saved'));
 
   if (session.token && task) {
     bestEffort(apiRequest('/workspace/tasks/' + task.id, 'PUT', {

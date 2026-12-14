@@ -2,6 +2,7 @@
 // bila ada token.
 
 import { normalizeTask } from './model.js';
+import { t } from './i18n.js';
 
 const API_BASE = (import.meta.env && import.meta.env.VITE_API_BASE) || '/api';
 
@@ -56,16 +57,16 @@ export async function apiRequest(endpoint, method = 'GET', body = null) {
   if (response.status === 401 || response.status === 403) {
     clearSession();
     onUnauthorized();
-    throw new Error('Sesi login berakhir. Silakan masuk kembali.');
+    throw new Error(t('login.expired'));
   }
 
   const isJSON = (response.headers.get('content-type') || '').includes('application/json');
   const payload = isJSON ? await response.json().catch(() => null) : null;
   if (!response.ok) {
-    throw new Error(payload?.message || payload?.error || 'Permintaan gagal (' + response.status + ')');
+    throw new Error(payload?.message || payload?.error || t('login.requestFailed', { status: response.status }));
   }
   if (payload === null) {
-    throw new Error('Respons server tidak dapat dibaca. Pastikan layanan ERP berjalan.');
+    throw new Error(t('login.badResponse'));
   }
   return payload;
 }
@@ -75,7 +76,7 @@ export async function bestEffort(promise) {
   try {
     return await promise;
   } catch (error) {
-    console.warn('Sinkronisasi ERP gagal:', error.message);
+    console.warn('ERP sync failed:', error.message);
     return null;
   }
 }
@@ -101,7 +102,7 @@ export async function fetchWorkspace() {
   ]);
 
   if (![tasks, folders, projects, notes].every(Array.isArray)) {
-    throw new Error('Data ERP tidak dapat dibaca. Sinkronisasi dibatalkan agar data lokal tetap aman.');
+    throw new Error(t('sync.badData'));
   }
 
   return {

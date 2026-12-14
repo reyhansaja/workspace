@@ -1,6 +1,7 @@
 // Catatan rapat / keputusan. Disimpan di browser, terpisah dari tugas.
 
 import { $, esc, uid } from '../core/dom.js';
+import { t } from '../core/i18n.js';
 import { stamp } from '../core/format.js';
 import { findFolder, save, state } from '../core/store.js';
 import { collectProjects } from '../core/model.js';
@@ -19,7 +20,7 @@ export function openNoteDialog(noteId = null) {
 
   $('noteForm').reset();
   $('noteId').value = note ? note.id : '';
-  $('noteDialogTitle').textContent = note ? 'Ubah catatan' : 'Catatan Baru';
+  $('noteDialogTitle').textContent = t(note ? 'notes.dialog.edit' : 'notes.dialog.new');
   fillFolderOptions();
   fillProjectOptions();
 
@@ -47,7 +48,7 @@ export function renderNotes() {
 
   $('notesList').innerHTML = list.length
     ? list.map(noteCard).join('')
-    : '<div class="empty"><strong>Belum ada catatan.</strong>Tambahkan catatan rapat atau keputusan pertama.</div>';
+    : `<div class="empty"><strong>${esc(t('notes.empty'))}</strong>${esc(t('notes.emptyHint'))}</div>`;
 }
 
 function noteCard(note) {
@@ -55,32 +56,32 @@ function noteCard(note) {
     <div class="note-card-head">
       <div class="grow">
         <h3>${esc(note.title)}</h3>
-        <div class="note-meta">${esc(findFolder(note.folderId)?.name || 'Umum')}${note.project ? ' · ' + esc(note.project) : ''} · Diperbarui ${esc(note.updatedAt || '—')}</div>
+        <div class="note-meta">${esc(findFolder(note.folderId)?.name || t('notes.general'))}${note.project ? ' · ' + esc(note.project) : ''} · ${esc(t('notes.updated', { when: note.updatedAt || '—' }))}</div>
       </div>
     </div>
     <div class="note-body">${esc(note.body)}</div>
     <div class="actions">
-      <button type="button" class="small" data-edit-note="${esc(note.id)}">Edit</button>
-      <button type="button" class="small" data-delete-note="${esc(note.id)}">Hapus</button>
+      <button type="button" class="small" data-edit-note="${esc(note.id)}">${esc(t('common.edit'))}</button>
+      <button type="button" class="small" data-delete-note="${esc(note.id)}">${esc(t('common.delete'))}</button>
     </div>
   </article>`;
 }
 
 function fillFolderOptions() {
-  $('noteFolder').innerHTML = '<option value="">Umum / tanpa folder</option>'
+  $('noteFolder').innerHTML = `<option value="">${esc(t('notes.form.folderNone'))}</option>`
     + state.folders.map((folder) => `<option value="${esc(folder.id)}">${esc(folder.name)}</option>`).join('');
 }
 
 function fillProjectOptions() {
   const projects = collectProjects(state.projects, state.tasks);
-  $('noteProject').innerHTML = '<option value="">Tanpa proyek</option>'
+  $('noteProject').innerHTML = `<option value="">${esc(t('notes.form.projectNone'))}</option>`
     + projects.map((project) => `<option value="${esc(project.name)}">${esc(project.name)}</option>`).join('');
 }
 
 function fillFolderFilter() {
   const select = $('noteFolderFilter');
   const current = select.value || 'all';
-  select.innerHTML = '<option value="all">Semua folder</option>'
+  select.innerHTML = `<option value="all">${esc(t('notes.filterAll'))}</option>`
     + state.folders.map((folder) => `<option value="${esc(folder.id)}">${esc(folder.name)}</option>`).join('');
   select.value = [...select.options].some((option) => option.value === current) ? current : 'all';
 }
@@ -102,7 +103,7 @@ function saveNote(event) {
   const title = $('noteTitle').value.trim();
   const body = $('noteBody').value.trim();
   if (!title || !body) {
-    toast('Judul dan isi catatan wajib diisi.');
+    toast(t('notes.err.required'));
     return;
   }
 
@@ -123,10 +124,10 @@ function saveNote(event) {
 
   save();
   closeDialog('noteDialog');
-  toast(existing ? 'Catatan diperbarui' : 'Catatan disimpan');
+  toast(t(existing ? 'notes.updatedMsg' : 'notes.saved'));
 
   if (session.token) {
-    const payload = { title, body, folderId: note.folderId || null, projectId: null, category: note.project || 'Umum' };
+    const payload = { title, body, folderId: note.folderId || null, projectId: null, category: note.project || 'General' };
     bestEffort(existing
       ? apiRequest('/workspace/notes/' + id, 'PUT', payload)
       : apiRequest('/workspace/notes', 'POST', payload));
@@ -135,11 +136,11 @@ function saveNote(event) {
 
 function deleteNote(id) {
   const note = state.notes.find((item) => String(item.id) === String(id));
-  if (!note || !askConfirm('Hapus catatan "' + note.title + '"?')) return;
+  if (!note || !askConfirm(t('notes.confirm.delete', { title: note.title }))) return;
 
   state.notes = state.notes.filter((item) => String(item.id) !== String(id));
   save();
-  toast('Catatan dihapus');
+  toast(t('notes.deleted'));
 
   if (session.token) bestEffort(apiRequest('/workspace/notes/' + id, 'DELETE'));
 }

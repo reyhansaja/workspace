@@ -1,6 +1,7 @@
 // Halaman Tugas + Selesai + formulir tugas (termasuk sub-tugas).
 
 import { $, esc, pathToString, stringToPath, uid } from '../core/dom.js';
+import { t } from '../core/i18n.js';
 import { STATUS_ORDER, dueLabel, formatDate, isValidDate, localDate, stamp, statusClass, statusLabel } from '../core/format.js';
 import { findTask, removeTask, restoreTask, save, state } from '../core/store.js';
 import {
@@ -70,13 +71,13 @@ export function renderTasks() {
     .filter((task) => !query || searchable(task).includes(query));
 
   visible.sort(sort === 'title'
-    ? (a, b) => a.title.localeCompare(b.title, 'id')
+    ? (a, b) => a.title.localeCompare(b.title)
     : (a, b) => (a.due || '9999').localeCompare(b.due || '9999'));
 
-  const summary = $('taskResultSummary');
-  if (summary) {
-    summary.textContent = `${visible.length} tugas ditampilkan · ${state.tasks.filter((task) => task.status !== 'Done').length} tugas aktif`;
-  }
+  $('taskResultSummary').textContent = t('tasks.summary', {
+    shown: visible.length,
+    active: state.tasks.filter((task) => task.status !== 'Done').length,
+  });
 
   const groups = groupByFolder(visible);
   list.innerHTML = groups.length
@@ -90,10 +91,10 @@ export function renderDone() {
     .filter((task) => task.status === 'Done')
     .filter((task) => !query || searchable(task).includes(query));
 
-  $('doneCount').textContent = done.length + ' tugas';
+  $('doneCount').textContent = t('done.count', { n: done.length });
   $('doneList').innerHTML = done.length
     ? done.map(taskCard).join('')
-    : '<div class="empty">Belum ada tugas selesai.</div>';
+    : `<div class="empty">${esc(t('done.empty'))}</div>`;
 }
 
 export function resetFilters() {
@@ -130,18 +131,18 @@ function groupByFolder(tasks) {
     tasks: tasks.filter((task) => String(task.folderId) === String(folder.id)),
   }));
   const others = tasks.filter((task) => !state.folders.some((folder) => String(folder.id) === String(task.folderId)));
-  if (others.length) groups.push({ id: '__none__', name: 'Tanpa folder', tasks: others });
+  if (others.length) groups.push({ id: '__none__', name: t('common.noFolder'), tasks: others });
   return groups.filter((group) => group.tasks.length);
 }
 
 function groupByProject(tasks) {
   const map = new Map();
   tasks.forEach((task) => {
-    const name = task.project || 'Tanpa proyek';
+    const name = task.project || t('common.noProject');
     if (!map.has(name)) map.set(name, []);
     map.get(name).push(task);
   });
-  return [...map.entries()].sort((a, b) => a[0].localeCompare(b[0], 'id'));
+  return [...map.entries()].sort((a, b) => a[0].localeCompare(b[0]));
 }
 
 function folderMarkup(group) {
@@ -150,7 +151,7 @@ function folderMarkup(group) {
   const projects = groupByProject(group.tasks);
 
   return `<section class="progress-folder" id="folder-${esc(group.id)}">
-    ${groupHead(key, 'progress-folder', 'Folder: ' + esc(group.name), group.tasks.length + ' tugas', isCollapsed)}
+    ${groupHead(key, 'progress-folder', esc(t('tasks.folderHead', { name: group.name })), t('tasks.count', { n: group.tasks.length }), isCollapsed)}
     ${isCollapsed ? '' : `<div class="progress-folder-body">
       ${projects.map(([name, tasks]) => projectMarkup(key, name, tasks)).join('')}
     </div>`}
@@ -162,7 +163,7 @@ function projectMarkup(folderKey, name, tasks) {
   const isCollapsed = collapsed.has(key);
 
   return `<div class="progress-project">
-    ${groupHead(key, 'progress-project', esc(name), tasks.length + ' tugas', isCollapsed)}
+    ${groupHead(key, 'progress-project', esc(name), t('tasks.count', { n: tasks.length }), isCollapsed)}
     ${isCollapsed ? '' : `<div class="progress-project-body">${tasks.map(taskCard).join('')}</div>`}
   </div>`;
 }
@@ -177,14 +178,14 @@ function groupHead(key, kind, label, count, isCollapsed) {
 
 function emptyState(isFiltered) {
   return isFiltered
-    ? `<div class="empty"><strong>Tidak ada tugas yang cocok</strong>Coba kata kunci lain atau reset filter.<br>
-        <button type="button" class="small" data-action="reset-filters">Reset filter</button></div>`
-    : `<div class="empty"><strong>Belum ada tugas</strong>Mulai dengan membuat tugas pertama.<br>
-        <button type="button" class="primary" data-action="new-task">＋ Tugas Baru</button></div>`;
+    ? `<div class="empty"><strong>${esc(t('tasks.emptyFiltered'))}</strong>${esc(t('tasks.emptyFilteredHint'))}<br>
+        <button type="button" class="small" data-action="reset-filters">${esc(t('common.resetFilter'))}</button></div>`
+    : `<div class="empty"><strong>${esc(t('tasks.empty'))}</strong>${esc(t('tasks.emptyHint'))}<br>
+        <button type="button" class="primary" data-action="new-task">${esc(t('top.newTask'))}</button></div>`;
 }
 
 export function taskCard(task) {
-  const folder = state.folders.find((item) => String(item.id) === String(task.folderId))?.name || 'Tanpa folder';
+  const folder = state.folders.find((item) => String(item.id) === String(task.folderId))?.name || t('common.noFolder');
   const overdue = task.status !== 'Done' && task.due && task.due < localDate();
   const pct = taskPct(task);
 
@@ -193,29 +194,29 @@ export function taskCard(task) {
       <div class="grow">
         <div class="tasktitle">${esc(task.title)}</div>
         <div class="task-meta-chips">
-          <span>${esc(task.project || 'Tanpa proyek')}</span>
-          <span>PIC: ${esc(task.pic || 'Belum ditentukan')}</span>
+          <span>${esc(task.project || t('common.noProject'))}</span>
+          <span>PIC: ${esc(task.pic || t('common.unassigned'))}</span>
           <span>${esc(folder)}</span>
           <span class="${overdue ? 'late' : task.due === localDate() ? 'today' : ''}">${esc(dueLabel(task))}</span>
         </div>
       </div>
-      <span class="tag status-tag ${statusClass(task.status)}">${statusLabel(task.status)}</span>
+      <span class="tag status-tag ${statusClass(task.status)}">${esc(statusLabel(task.status))}</span>
     </div>
     ${task.note ? `<div class="meta">${esc(task.note)}</div>` : ''}
     ${task.subs.length ? `<details class="task-details" data-task-details="${esc(task.id)}">
-      <summary>Rincian · ${countNodes(task.subs)} bagian · ${pct}% selesai</summary>
+      <summary>${esc(t('tasks.details', { n: countNodes(task.subs), pct }))}</summary>
       <div class="subtasks">${subtaskList(task, task.subs, [])}</div>
     </details>` : ''}
-    <div class="last">Diperbarui: ${esc(task.updated || '—')}</div>
+    <div class="last">${esc(t('common.updated', { when: task.updated || '—' }))}</div>
     <div class="actions">
-      <label class="task-status-label">Status
-        <select data-status-task="${esc(task.id)}" aria-label="Status ${esc(task.title)}">
-          ${STATUS_ORDER.map((value) => `<option value="${value}" ${task.status === value ? 'selected' : ''}>${statusLabel(value)}</option>`).join('')}
+      <label class="task-status-label">${esc(t('common.status'))}
+        <select data-status-task="${esc(task.id)}" aria-label="${esc(t('tasks.statusAria', { title: task.title }))}">
+          ${STATUS_ORDER.map((value) => `<option value="${value}" ${task.status === value ? 'selected' : ''}>${esc(statusLabel(value))}</option>`).join('')}
         </select>
       </label>
-      <button type="button" class="small" data-attachments-task="${esc(task.id)}">Lampiran${task.attachments.length ? ' (' + task.attachments.length + ')' : ''}</button>
-      <button type="button" class="small" data-edit-task="${esc(task.id)}">Edit</button>
-      ${task.status === 'Done' ? `<button type="button" class="small blue" data-reopen-task="${esc(task.id)}">Buka kembali</button>` : ''}
+      <button type="button" class="small" data-attachments-task="${esc(task.id)}">${esc(task.attachments.length ? t('tasks.attachmentsCount', { n: task.attachments.length }) : t('tasks.attachments'))}</button>
+      <button type="button" class="small" data-edit-task="${esc(task.id)}">${esc(t('common.edit'))}</button>
+      ${task.status === 'Done' ? `<button type="button" class="small blue" data-reopen-task="${esc(task.id)}">${esc(t('tasks.reopen'))}</button>` : ''}
     </div>
   </article>`;
 }
@@ -224,11 +225,11 @@ function subtaskList(task, nodes, path) {
   return nodes.map((node, index) => {
     const nodePath = [...path, index];
     return `<div class="tree-display-node ${node.done ? 'subsub-done' : ''}" style="--depth:${Math.min(nodePath.length - 1, 12)}">
-      <input type="checkbox" ${node.done ? 'checked' : ''} aria-label="${esc(node.title || 'Sub-tugas')}"
+      <input type="checkbox" ${node.done ? 'checked' : ''} aria-label="${esc(node.title || t('common.untitled'))}"
         data-check-task="${esc(task.id)}" data-check-path="${pathToString(nodePath)}">
       <div class="tree-display-content">
         <div class="tree-display-title">
-          <strong>${esc(node.title || 'Tanpa nama')}</strong>
+          <strong>${esc(node.title || t('common.untitled'))}</strong>
           ${node.pic ? `<span class="sub-pic-badge">PIC: ${esc(node.pic)}</span>` : ''}
           ${node.due ? `<span class="sub-due-badge">${esc(formatDate(node.due))}</span>` : ''}
         </div>
@@ -276,9 +277,7 @@ function onListChange(event) {
   }
 
   const checkbox = event.target.closest('[data-check-task]');
-  if (checkbox) {
-    toggleSubtask(checkbox.dataset.checkTask, stringToPath(checkbox.dataset.checkPath), checkbox.checked);
-  }
+  if (checkbox) toggleSubtask(checkbox.dataset.checkTask, stringToPath(checkbox.dataset.checkPath), checkbox.checked);
 }
 
 export function changeTaskStatus(id, status) {
@@ -290,7 +289,7 @@ export function changeTaskStatus(id, status) {
   task.updated = stamp();
   save();
 
-  offerUndo('Status diubah menjadi ' + statusLabel(status), () => {
+  offerUndo(t('task.undo.status', { status: statusLabel(status) }), () => {
     const current = findTask(id);
     if (!current) return;
     Object.assign(current, previous);
@@ -323,7 +322,7 @@ export function openTaskDialog(taskId = null) {
   $('taskForm').reset();
   $('taskFormError').classList.add('hidden');
   $('taskId').value = task ? task.id : '';
-  $('taskDialogTitle').textContent = task ? 'Ubah tugas' : 'Tugas Baru';
+  $('taskDialogTitle').textContent = t(task ? 'task.dialog.edit' : 'task.dialog.new');
   $('deleteTaskBtn').classList.toggle('hidden', !task);
   $('taskDocs').innerHTML = '';
 
@@ -341,13 +340,13 @@ export function openTaskDialog(taskId = null) {
     editorNodes = structuredClone(task.subs || []);
     $('taskDocs').innerHTML = `<div class="editor-docs">
       <div class="editor-doc-head">
-        <strong>Dokumen tugas (${task.attachments.length})</strong>
-        <button type="button" data-attachments-task="${esc(task.id)}">＋ Unggah / tautkan dokumen</button>
+        <strong>${esc(t('task.doc.head', { n: task.attachments.length }))}</strong>
+        <button type="button" data-attachments-task="${esc(task.id)}">${esc(t('task.doc.add'))}</button>
       </div>
     </div>`;
   } else {
     editorNodes = [];
-    $('taskDocs').innerHTML = '<p class="helper">Simpan tugas terlebih dahulu untuk menambahkan dokumen.</p>';
+    $('taskDocs').innerHTML = `<p class="helper">${esc(t('task.form.docsHint'))}</p>`;
   }
 
   renderEditor();
@@ -356,13 +355,13 @@ export function openTaskDialog(taskId = null) {
 }
 
 function fillFolderOptions() {
-  $('taskFolder').innerHTML = '<option value="">Tanpa folder</option>'
+  $('taskFolder').innerHTML = `<option value="">${esc(t('common.noFolder'))}</option>`
     + state.folders.map((folder) => `<option value="${esc(folder.id)}">${esc(folder.name)}</option>`).join('');
 }
 
 function fillProjectOptions(task) {
   const projects = collectProjects(state.projects, state.tasks);
-  $('taskProject').innerHTML = '<option value="">Tanpa proyek</option>'
+  $('taskProject').innerHTML = `<option value="">${esc(t('common.noProject'))}</option>`
     + projects.map((project) => `<option value="${esc(project.key)}">${esc(project.name)}</option>`).join('');
 
   if (!task) return;
@@ -381,31 +380,33 @@ function renderEditor() {
   const container = $('taskTree');
   container.innerHTML = editorNodes.length
     ? editorMarkup(editorNodes, [], 1)
-    : '<p class="helper">Belum ada sub-tugas. Tambahkan bila pekerjaan perlu dipecah.</p>';
+    : `<p class="helper">${esc(t('task.form.noSubs'))}</p>`;
 }
 
+const LEVEL_KEYS = { 1: 'task.level.sub', 2: 'task.level.detail', 3: 'task.level.subdetail' };
+
 function editorMarkup(nodes, path, depth) {
-  const levelLabel = depth === 1 ? 'Sub-tugas' : depth === 2 ? 'Rincian' : 'Sub-rincian';
+  const levelLabel = t(LEVEL_KEYS[depth]);
 
   return nodes.map((node, index) => {
     const nodePath = [...path, index];
     const value = pathToString(nodePath);
     const children = depth < MAX_EDITOR_DEPTH ? editorMarkup(node.children || [], nodePath, depth + 1) : '';
     const addChild = depth < MAX_EDITOR_DEPTH
-      ? `<button type="button" class="small" data-add-node="${value}">＋ Tambah ${depth === 1 ? 'rincian' : 'sub-rincian'}</button>`
+      ? `<button type="button" class="small" data-add-node="${value}">${esc(t(depth === 1 ? 'task.add.detail' : 'task.add.subdetail'))}</button>`
       : '';
 
     return `<div class="tree-editor-node level-${Math.min(depth + 1, 20)}">
-      <div class="tree-editor-meta">${levelLabel} ${depth}</div>
+      <div class="tree-editor-meta">${esc(levelLabel)} ${depth}</div>
       <div class="tree-editor-fields">
-        <input placeholder="Nama ${levelLabel.toLowerCase()}" value="${esc(node.title)}" data-node-path="${value}" data-node-field="title">
-        <input placeholder="Deskripsi (opsional)" value="${esc(node.detail)}" data-node-path="${value}" data-node-field="detail">
-        <input placeholder="PIC (opsional)" value="${esc(node.pic)}" data-node-path="${value}" data-node-field="pic">
+        <input placeholder="${esc(t('task.field.name', { level: levelLabel }))}" value="${esc(node.title)}" data-node-path="${value}" data-node-field="title">
+        <input placeholder="${esc(t('task.field.detailPh'))}" value="${esc(node.detail)}" data-node-path="${value}" data-node-field="detail">
+        <input placeholder="${esc(t('task.field.picPh'))}" value="${esc(node.pic)}" data-node-path="${value}" data-node-field="pic">
         <div class="detail-dates">
-          <label>Mulai<input type="date" min="1900-01-01" max="2200-12-31" value="${esc(node.start)}" data-node-path="${value}" data-node-field="start"></label>
-          <label>Tenggat<input type="date" min="1900-01-01" max="2200-12-31" value="${esc(node.due)}" data-node-path="${value}" data-node-field="due"></label>
+          <label>${esc(t('common.start'))}<input type="date" min="1900-01-01" max="2200-12-31" value="${esc(node.start)}" data-node-path="${value}" data-node-field="start"></label>
+          <label>${esc(t('common.due'))}<input type="date" min="1900-01-01" max="2200-12-31" value="${esc(node.due)}" data-node-path="${value}" data-node-field="due"></label>
         </div>
-        <button type="button" class="small" data-remove-node="${value}">Hapus</button>
+        <button type="button" class="small" data-remove-node="${value}">${esc(t('common.delete'))}</button>
       </div>
       ${children}
       <div class="tree-editor-actions">${addChild}</div>
@@ -436,7 +437,7 @@ function onTreeClick(event) {
   const path = stringToPath(remove.dataset.removeNode);
   const node = nodeAtPath(editorNodes, path);
   if (!node) return;
-  if ((node.title || node.children?.length) && !askConfirm('Hapus bagian ini beserta isinya?')) return;
+  if ((node.title || node.children?.length) && !askConfirm(t('task.confirm.removeNode'))) return;
   removeNodeAtPath(editorNodes, path);
   renderEditor();
 }
@@ -453,23 +454,23 @@ async function saveTask(event) {
 
   const title = $('taskTitle').value.trim();
   if (!title) {
-    formError('Nama tugas wajib diisi.');
+    formError(t('task.form.err.title'));
     $('taskTitle').focus();
     return;
   }
   if (hasBlankNode(editorNodes)) {
-    formError('Lengkapi nama setiap sub-tugas atau hapus bagian yang kosong.');
+    formError(t('task.form.err.blank'));
     return;
   }
 
   const start = $('taskStart').value;
   const due = $('taskDue').value;
   if (!isValidDate(start) || !isValidDate(due)) {
-    formError('Gunakan tanggal antara tahun 1900 dan 2200.');
+    formError(t('task.form.err.date'));
     return;
   }
   if (start && due && start > due) {
-    formError('Tenggat tidak boleh sebelum tanggal mulai.');
+    formError(t('task.form.err.order'));
     return;
   }
 
@@ -503,7 +504,7 @@ async function saveTask(event) {
   save();
   closeDialog('taskDialog');
   if (activeView() !== 'projectsView') showView('tasksView');
-  toast(existing ? 'Tugas diperbarui' : 'Tugas disimpan');
+  toast(t(existing ? 'task.updated' : 'task.saved'));
   await pushTask(task, !existing);
 }
 
@@ -539,7 +540,7 @@ function deleteTask() {
   const id = $('taskId').value;
   const removed = removeTask(id);
   if (!removed) return;
-  if (!askConfirm('Hapus tugas ini beserta seluruh sub-tugasnya?')) {
+  if (!askConfirm(t('task.confirm.delete'))) {
     restoreTask(removed.removed, removed.index);
     return;
   }
@@ -547,8 +548,8 @@ function deleteTask() {
   save();
   closeDialog('taskDialog');
   showView('tasksView');
-  toast('Tugas dihapus');
-  offerUndo('Tugas dihapus', () => {
+  toast(t('task.deleted'));
+  offerUndo(t('task.undo.deleted'), () => {
     restoreTask(removed.removed, removed.index);
     save();
   });
@@ -573,15 +574,15 @@ function downloadJSON(data, name) {
 async function exportBackup() {
   const button = $('exportBackup');
   button.disabled = true;
-  button.textContent = 'Menyiapkan…';
+  button.textContent = t('task.export.preparing');
   try {
-    downloadJSON(await buildBackup(), 'infimech-cadangan.json');
-    toast('Cadangan diunduh');
+    downloadJSON(await buildBackup(), 'infimech-backup.json');
+    toast(t('task.export.done'));
   } catch (error) {
-    toast('Gagal membuat cadangan: ' + error.message);
+    toast(t('task.export.fail', { msg: error.message }));
   } finally {
     button.disabled = false;
-    button.textContent = 'Unduh cadangan';
+    button.textContent = t('tasks.export');
   }
 }
 
@@ -591,13 +592,13 @@ async function importBackup(event) {
 
   try {
     const data = validateBackup(JSON.parse(await file.text()));
-    if (!askConfirm('Pulihkan cadangan ini? Data tugas, folder, catatan, dan proyek saat ini akan diganti.')) return;
+    if (!askConfirm(t('task.import.confirm'))) return;
     await restoreFiles(data);
     applyBackup(data);
     save();
-    toast('Cadangan dipulihkan');
+    toast(t('task.import.done'));
   } catch (error) {
-    toast('Gagal memulihkan: ' + error.message);
+    toast(t('task.import.fail', { msg: error.message }));
   } finally {
     event.target.value = '';
   }

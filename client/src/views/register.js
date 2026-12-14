@@ -1,6 +1,7 @@
 // Halaman Dokumen: rekap lampiran semua tugas, dikelompokkan per tugas.
 
 import { $, esc } from '../core/dom.js';
+import { t } from '../core/i18n.js';
 import { DOC_PURPOSES, purposeLabel, statusLabel } from '../core/format.js';
 import { saveRegisterMode, state } from '../core/store.js';
 import { documentRows } from '../core/model.js';
@@ -9,7 +10,7 @@ import { openTaskDialog } from './tasks.js';
 import { showView, toast } from '../ui/shell.js';
 
 export function initRegister() {
-  $('docFilter').insertAdjacentHTML('beforeend', DOC_PURPOSES.map((purpose) => `<option value="${purpose}">${purposeLabel(purpose)}</option>`).join(''));
+  $('docFilter').insertAdjacentHTML('beforeend', DOC_PURPOSES.map((purpose) => `<option value="${purpose}">${esc(purposeLabel(purpose))}</option>`).join(''));
 
   $('docQuery').addEventListener('input', renderRegister);
   $('docFilter').addEventListener('change', renderRegister);
@@ -24,7 +25,7 @@ export function initRegister() {
   $('docUploadBtn').addEventListener('click', () => {
     const taskId = $('docUploadTarget').value;
     if (!taskId) {
-      toast('Pilih tugas tujuan unggahan terlebih dahulu.');
+      toast(t('docs.pickTask'));
       return;
     }
     openAttachments(taskId);
@@ -60,8 +61,8 @@ export function renderRegister() {
 
   if (!rows.length) {
     target.innerHTML = query || purpose
-      ? '<div class="empty"><strong>Tidak ada dokumen yang cocok.</strong><button type="button" class="small" data-reset-register>Reset filter</button></div>'
-      : '<div class="empty"><strong>Belum ada dokumen.</strong>Pilih tugas di atas lalu klik “Unggah dokumen”, atau tambahkan lampiran dari kartu tugas.</div>';
+      ? `<div class="empty"><strong>${esc(t('docs.emptyFiltered'))}</strong><button type="button" class="small" data-reset-register>${esc(t('common.resetFilter'))}</button></div>`
+      : `<div class="empty"><strong>${esc(t('docs.empty'))}</strong>${esc(t('docs.emptyHint'))}</div>`;
     target.querySelector('[data-reset-register]')?.addEventListener('click', () => openRegisterFor(''));
     return;
   }
@@ -73,10 +74,10 @@ export function renderRegister() {
   });
 
   const sections = [...groups.values()]
-    .sort((a, b) => a[0].folder.localeCompare(b[0].folder, 'id') || a[0].project.localeCompare(b[0].project, 'id') || a[0].path[0].name.localeCompare(b[0].path[0].name, 'id'))
+    .sort((a, b) => a[0].folder.localeCompare(b[0].folder) || a[0].project.localeCompare(b[0].project) || a[0].path[0].name.localeCompare(b[0].path[0].name))
     .map(registerSection);
 
-  target.innerHTML = `<div class="register-total">${rows.length} dokumen · ${groups.size} tugas</div>
+  target.innerHTML = `<div class="register-total">${esc(t('docs.total', { documents: rows.length, tasks: groups.size }))}</div>
     <div class="reg-tree" data-layout="${state.registerMode}">${sections.join('')}</div>`;
 }
 
@@ -85,24 +86,24 @@ function fillUploadTargets() {
   const current = select.value;
   const options = state.tasks.map((task) => `<option value="${esc(task.id)}">${esc(task.title)}${task.project ? ' · ' + esc(task.project) : ''}</option>`);
 
-  select.innerHTML = (state.tasks.length ? '' : '<option value="">Belum ada tugas</option>') + options.join('');
+  select.innerHTML = (state.tasks.length ? '' : `<option value="">${esc(t('docs.noTasks'))}</option>`) + options.join('');
   if ([...select.options].some((option) => option.value === current)) select.value = current;
 }
 
 function registerSection(files) {
   const work = files[0];
-  const sorted = [...files].sort((a, b) => a.path.slice(1).map((part) => part.name).join('/').localeCompare(b.path.slice(1).map((part) => part.name).join('/'), 'id')
-    || a.file.name.localeCompare(b.file.name, 'id'));
+  const sorted = [...files].sort((a, b) => a.path.slice(1).map((part) => part.name).join('/').localeCompare(b.path.slice(1).map((part) => part.name).join('/'))
+    || a.file.name.localeCompare(b.file.name));
 
   return `<section class="reg-section reg-work">
     <div class="reg-work-head">
       <div>
-        <div class="reg-context"><span>Folder <b>${esc(work.folder)}</b></span><span>Proyek <b>${esc(work.project)}</b></span></div>
-        <div class="reg-caption">Tugas utama</div>
+        <div class="reg-context"><span>${esc(t('common.folder'))} <b>${esc(work.folder)}</b></span><span>${esc(t('common.project'))} <b>${esc(work.project)}</b></span></div>
+        <div class="reg-caption">${esc(t('docs.mainTask'))}</div>
         <h3>${esc(work.path[0].name)}</h3>
-        <div class="reg-work-status">${esc(statusLabel(work.taskStatus))} · ${files.length} dokumen</div>
+        <div class="reg-work-status">${esc(statusLabel(work.taskStatus))} · ${esc(t('docs.count', { n: files.length }))}</div>
       </div>
-      <button type="button" data-edit-task="${esc(work.taskId)}">Buka tugas</button>
+      <button type="button" data-edit-task="${esc(work.taskId)}">${esc(t('docs.openTask'))}</button>
     </div>
     <div class="reg-files">${sorted.map(fileRow).join('')}</div>
   </section>`;
@@ -110,16 +111,16 @@ function registerSection(files) {
 
 function fileRow(row) {
   const file = row.file;
-  const type = file.kind === 'link' ? 'TAUTAN' : (file.name.match(/\.([a-z0-9]{1,8})$/i)?.[1] || 'BERKAS').toUpperCase();
+  const type = file.kind === 'link' ? t('docs.link') : (file.name.match(/\.([a-z0-9]{1,8})$/i)?.[1] || t('docs.file')).toUpperCase();
   const location = row.path.slice(1).length
     ? row.path.slice(1).map((part) => esc(part.name)).join(' <span aria-hidden="true">›</span> ')
-    : 'Langsung pada tugas utama';
+    : esc(t('docs.onTask'));
 
-  return `<button type="button" class="reg-file" data-attachments-task="${esc(row.taskId)}" data-attachments-node="${esc(row.nodeId)}" title="Buka lampiran ${esc(file.name)}">
+  return `<button type="button" class="reg-file" data-attachments-task="${esc(row.taskId)}" data-attachments-node="${esc(row.nodeId)}" title="${esc(t('docs.openTitle', { name: file.name }))}">
     <span class="reg-type" aria-hidden="true">${esc(type)}</span>
     <span class="reg-file-info">
       <strong>${esc(file.name)}</strong>
-      <span class="reg-position"><b>Lokasi lampiran</b>${location}</span>
+      <span class="reg-position"><b>${esc(t('docs.location'))}</b>${location}</span>
     </span>
     <small>${esc(purposeLabel(file.purpose))}</small>
   </button>`;
